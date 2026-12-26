@@ -1,0 +1,6 @@
+{
+  "name": "Vitiligo Care",
+  "description": "Dedicated Vitiligo Care clinic website in Ujjain, Madhya Pradesh, with appointment booking, online consultations, patient education, and Vita – Your Skin Care Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

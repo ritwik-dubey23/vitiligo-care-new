@@ -1,0 +1,298 @@
+import { useState } from 'react';
+import { MapPin, Phone, Mail, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import PageHeader from '../components/PageHeader.jsx';
+import ClinicImage from '../components/ClinicImage.jsx';
+import { EditorialReveal } from '../components/MotionPrimitives.jsx';
+import { CLINIC_IMAGES, CLINIC_INFO } from '../data/clinicContent.js';
+import { submitContactEnquiry, extractApiError } from '../services/api.js';
+
+const INITIAL_FORM = {
+  fullName: '',
+  email: '',
+  phone: '',
+  subject: 'General Enquiry',
+  message: '',
+};
+
+export default function ContactUsPage() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successData, setSuccessData] = useState(null);
+
+  function updateField(name, value) {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrorMsg('');
+    setFieldErrors({});
+    setSuccessData(null);
+    setSubmitting(true);
+
+    try {
+      const response = await submitContactEnquiry(form);
+      setSuccessData(response);
+      setForm({ ...INITIAL_FORM });
+    } catch (err) {
+      const parsed = extractApiError(
+        err,
+        'Unable to send your enquiry right now. Please try again.'
+      );
+      setErrorMsg(parsed.message);
+      if (parsed.errors) setFieldErrors(parsed.errors);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader
+        breadcrumb="Contact Us"
+        kicker="GET IN TOUCH"
+        title="Contact Vitiligo Care"
+        subtitle="Send a general enquiry using the form below. Clinic telephone, WhatsApp, and street address entries remain clearly labelled placeholders until confirmed."
+      />
+
+      <section className="bg-[#FFFFFF] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Contact Information & Visual */}
+          <EditorialReveal className="lg:col-span-5 space-y-6">
+            <ClinicImage
+              src={CLINIC_IMAGES.heroConsultation}
+              alt="Vitiligo Care consultation room in Ujjain"
+              aspectClassName="aspect-[16/10]"
+              containerClassName="rounded-2xl border border-[#D4CFC5]"
+            />
+
+            <h2 className="font-display text-2xl font-normal text-[#243D35] pt-2">
+              Clinic Information
+            </h2>
+
+            <div className="space-y-5 text-sm text-[#525752]">
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
+                <div>
+                  <p className="font-semibold text-[#243D35]">Ujjain Centre Address</p>
+                  <p className="mt-0.5">{CLINIC_INFO.addressPlaceholder}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Phone className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
+                <div>
+                  <p className="font-semibold text-[#243D35]">Phone &amp; WhatsApp</p>
+                  <p className="mt-0.5">Phone: {CLINIC_INFO.phonePlaceholder}</p>
+                  <p className="mt-0.5">WhatsApp: {CLINIC_INFO.whatsappPlaceholder}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
+                <div>
+                  <p className="font-semibold text-[#243D35]">Email</p>
+                  <p className="mt-0.5">{CLINIC_INFO.emailPlaceholder}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
+                <div>
+                  <p className="font-semibold text-[#243D35]">Clinic Timings</p>
+                  <ul className="mt-1 space-y-1">
+                    {CLINIC_INFO.timings.map((t) => (
+                      <li key={t.days}>
+                        <span className="font-medium text-[#292C29]">{t.days}:</span> {t.hours}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="border border-dashed border-[#A8B5A0] rounded-2xl bg-[#F5F1E9] p-6 text-center">
+              <MapPin className="w-6 h-6 mx-auto text-[#243D35] mb-2" strokeWidth={1.5} />
+              <p className="text-xs font-semibold text-[#243D35]">Location Map Placeholder</p>
+              <p className="text-xs text-[#525752] mt-1">
+                Interactive map pin for Ujjain, Madhya Pradesh will appear here once address details
+                are finalised.
+              </p>
+            </div>
+          </EditorialReveal>
+
+          {/* Enquiry Form */}
+          <EditorialReveal
+            delay={0.1}
+            className="lg:col-span-7 bg-[#F5F1E9] border border-[#D4CFC5] rounded-2xl p-6 md:p-9"
+          >
+            <h2 className="font-display text-2xl font-normal text-[#243D35] mb-2">
+              Send an Enquiry
+            </h2>
+            <p className="text-sm text-[#525752] mb-6">
+              For urgent medical concerns, please visit a qualified doctor in person rather than
+              waiting for an email reply.
+            </p>
+
+            {successData && (
+              <div
+                role="status"
+                className="mb-6 bg-[#A8B5A0]/30 border border-[#A8B5A0] rounded-xl p-5 text-sm text-[#243D35] flex items-start gap-3"
+              >
+                <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">Enquiry Submitted</p>
+                  <p className="mt-1 text-[#292C29] leading-relaxed">{successData.message}</p>
+                  <p className="text-xs mt-1.5 tabular-nums">
+                    Reference Code:{' '}
+                    <strong className="font-semibold select-all">
+                      {successData.data.referenceCode}
+                    </strong>
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="mb-6 bg-[#FFF4F2] border border-[#E5B8B2] rounded-xl p-4 text-sm text-[#7A2018] flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="cnt-name"
+                    className="block text-sm font-medium text-[#243D35] mb-1.5"
+                  >
+                    Full Name *
+                  </label>
+                  <input
+                    id="cnt-name"
+                    type="text"
+                    required
+                    value={form.fullName}
+                    onChange={(e) => updateField('fullName', e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
+                  />
+                  {fieldErrors.fullName && (
+                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.fullName}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cnt-phone"
+                    className="block text-sm font-medium text-[#243D35] mb-1.5"
+                  >
+                    Mobile Number (Optional)
+                  </label>
+                  <input
+                    id="cnt-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    value={form.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
+                    placeholder="10-digit Indian mobile"
+                    className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
+                  />
+                  {fieldErrors.phone && (
+                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.phone}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="cnt-email"
+                    className="block text-sm font-medium text-[#243D35] mb-1.5"
+                  >
+                    Email Address *
+                  </label>
+                  <input
+                    id="cnt-email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
+                  />
+                  {fieldErrors.email && (
+                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.email}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cnt-subject"
+                    className="block text-sm font-medium text-[#243D35] mb-1.5"
+                  >
+                    Subject
+                  </label>
+                  <select
+                    id="cnt-subject"
+                    value={form.subject}
+                    onChange={(e) => updateField('subject', e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
+                  >
+                    <option value="General Enquiry">General Enquiry</option>
+                    <option value="Consultation Timing">Consultation Timing</option>
+                    <option value="Treatment Information">Treatment Information</option>
+                    <option value="Online Consultation Question">
+                      Online Consultation Question
+                    </option>
+                    <option value="Feedback">Feedback</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="cnt-message"
+                  className="block text-sm font-medium text-[#243D35] mb-1.5"
+                >
+                  Message *
+                </label>
+                <textarea
+                  id="cnt-message"
+                  rows={4}
+                  required
+                  value={form.message}
+                  onChange={(e) => updateField('message', e.target.value)}
+                  placeholder="Write your question or enquiry here (minimum 10 characters)..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none resize-y"
+                />
+                {fieldErrors.message && (
+                  <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.message}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
+              >
+                {submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}
+              </button>
+            </form>
+          </EditorialReveal>
+        </div>
+      </section>
+    </div>
+  );
+}
