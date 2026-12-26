@@ -35,8 +35,15 @@ export async function connectDatabase() {
     return { connected: true, mode: 'mongodb' };
   } catch (err) {
     isMongoConnected = false;
-    console.error('[Database] MongoDB connection failed:', err.message);
-    return { connected: false, mode: 'error', error: err.message };
+    const msg = String(err?.message || '');
+    if (/bad auth|authentication failed/i.test(msg)) {
+      console.warn(
+        '[Database] MongoDB authentication failed. Please verify the username, URL-encoded password, and cluster permissions in MONGODB_URI under Settings > Secrets.'
+      );
+    } else {
+      console.warn('[Database] MongoDB connection unavailable:', msg);
+    }
+    return { connected: false, mode: 'error', error: msg };
   }
 }
 
