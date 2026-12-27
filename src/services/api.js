@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   timeout: 25000,
   headers: {
     'Content-Type': 'application/json',
@@ -73,7 +75,7 @@ export async function sendVitaFeedback({ messageId, rating }) {
  * Streams Vita replies over SSE (/api/chat/stream) for near-instant first-word latency.
  */
 export async function streamVitaMessage({ message, history, onDelta, onDone, onError, signal }) {
-  const response = await fetch('/api/chat/stream', {
+  const response = await fetch(`${API_BASE_URL}/chat/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message, history }),

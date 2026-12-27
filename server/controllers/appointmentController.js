@@ -9,6 +9,30 @@ import {
   asCleanString,
 } from '../utils/validation.js';
 
+async function insertAppointmentInMongo(data) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const created = await Appointment.create({
+        referenceCode: generateReferenceCode('VC'),
+        ...data,
+        status: 'requested',
+      });
+      if (!created || !created._id) {
+        throw new Error('MongoDB did not confirm insertion of the appointment document.');
+      }
+      return created.toObject();
+    } catch (err) {
+      lastErr = err;
+      if (err?.code === 11000 && attempt === 0) {
+        continue; // Retry once on rare reference code collision
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
 export async function createAppointment(req, res, next) {
   try {
     const { isValid, errors, data } = validateAppointmentInput(req.body);
@@ -29,22 +53,26 @@ export async function createAppointment(req, res, next) {
       });
     }
 
-    const referenceCode = generateReferenceCode('VC');
-    const payload = {
-      referenceCode,
-      ...data,
-      status: 'requested',
-    };
+    if (process.env.NODE_ENV === 'production' && !isUsingMongo()) {
+      return res.status(503).json({
+        success: false,
+        message:
+          'Our appointment database is not configured yet. Please contact the clinic directly or try again shortly.',
+      });
+    }
 
     let savedRecord;
     let storageMode;
 
     if (isUsingMongo()) {
-      const created = await Appointment.create(payload);
-      savedRecord = created.toObject();
+      savedRecord = await insertAppointmentInMongo(data);
       storageMode = 'mongodb';
     } else {
-      savedRecord = saveLocalRecord('appointments', payload);
+      savedRecord = saveLocalRecord('appointments', {
+        referenceCode: generateReferenceCode('VC'),
+        ...data,
+        status: 'requested',
+      });
       storageMode = 'local_preview';
     }
 
@@ -54,6 +82,7 @@ export async function createAppointment(req, res, next) {
         'Your consultation request has been received. Please note that submitting this request does not guarantee a confirmed appointment until our clinic team contacts you.',
       storageMode,
       data: {
+        id: savedRecord._id ? String(savedRecord._id) : undefined,
         referenceCode: savedRecord.referenceCode,
         fullName: savedRecord.fullName,
         preferredDate: savedRecord.preferredDate,

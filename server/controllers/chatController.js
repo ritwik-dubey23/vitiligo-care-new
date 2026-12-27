@@ -12,12 +12,13 @@ export async function handleVitaChat(req, res, next) {
     }
 
     const history = Array.isArray(req.body?.history) ? req.body.history : [];
-    const { reply, followUps } = await generateVitaReply({ message, history });
+    const { reply, followUps, provider } = await generateVitaReply({ message, history });
 
     return res.json({
       success: true,
       reply,
       followUps,
+      provider,
     });
   } catch (err) {
     next(err);
@@ -60,7 +61,7 @@ export async function handleVitaChatStream(req, res, next) {
       isAborted: () => aborted,
       onDelta: (text) => sendEvent('delta', { text }),
     });
-    sendEvent('done', { followUps: result.followUps });
+    sendEvent('done', { followUps: result.followUps, provider: result.provider });
     if (!aborted && !res.writableEnded) res.end();
   } catch (err) {
     const statusCode = Number(err?.statusCode) || 500;

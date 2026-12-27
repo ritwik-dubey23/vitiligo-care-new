@@ -104,6 +104,7 @@ export default function BookConsultationPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
     if (!validateStep(1)) {
       setStep(1);

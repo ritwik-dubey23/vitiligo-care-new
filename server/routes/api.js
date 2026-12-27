@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { getDatabaseStatus } from '../config/db.js';
+import { getDatabaseStatus, getConnectedDatabaseName } from '../config/db.js';
+import { getAssistantStatus } from '../services/geminiService.js';
 import {
   createAppointment,
   lookupAppointment,
@@ -39,12 +40,14 @@ const chatLimiter = rateLimit({
 });
 
 router.get('/health', (_req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const aiStatus = getAssistantStatus();
   res.json({
     success: true,
     status: 'ok',
     database: getDatabaseStatus(),
-    assistantConfigured: Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY'),
+    databaseName: getConnectedDatabaseName(),
+    assistantConfigured: aiStatus.anyConfigured,
+    assistantProviders: aiStatus,
   });
 });
 

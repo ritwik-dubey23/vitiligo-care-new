@@ -18,12 +18,26 @@ export function asCleanMultiline(value, maxLength = 2000) {
 }
 
 export function normalizeIndianMobile(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    value = String(Math.trunc(value));
+  }
   if (typeof value !== 'string') return '';
   const digits = value.replace(/[\s\-+()]/g, '');
   if (digits.startsWith('91') && digits.length === 12) {
     return digits.slice(2);
   }
+  if (digits.startsWith('0') && digits.length === 11) {
+    return digits.slice(1);
+  }
   return digits;
+}
+
+export function normalizeTimeSlot(value) {
+  const cleaned = asCleanString(value, 40);
+  if (!cleaned) return '';
+  // Match slots regardless of whether a regular hyphen, en-dash, or em-dash was sent
+  const canonical = cleaned.replace(/\s*[–—-]\s*/g, ' – ');
+  return ALLOWED_TIME_SLOTS.includes(canonical) ? canonical : cleaned;
 }
 
 export function isValidMobile(digits) {
@@ -36,8 +50,16 @@ export function isValidEmail(email) {
 
 export function isValidFutureOrTodayDate(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-  const parsed = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const parsed = new Date(y, m - 1, d);
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.getFullYear() !== y ||
+    parsed.getMonth() !== m - 1 ||
+    parsed.getDate() !== d
+  ) {
+    return false;
+  }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return parsed >= today;
@@ -53,11 +75,15 @@ export function validateAppointmentInput(body) {
   const errors = {};
   const fullName = asCleanString(body?.fullName, 120);
   const mobile = normalizeIndianMobile(body?.mobile);
-  const ageNum = Number(body?.age);
+  const ageNum =
+    typeof body?.age === 'number' || (typeof body?.age === 'string' && body.age.trim() !== '')
+      ? Number(body.age)
+      : NaN;
   const city = asCleanString(body?.city, 100);
   const preferredDate = asCleanString(body?.preferredDate, 20);
-  const preferredTimeSlot = asCleanString(body?.preferredTimeSlot, 40);
-  const patientType = body?.patientType === 'existing' ? 'existing' : body?.patientType === 'new' ? 'new' : '';
+  const preferredTimeSlot = normalizeTimeSlot(body?.preferredTimeSlot);
+  const rawType = typeof body?.patientType === 'string' ? body.patientType.trim().toLowerCase() : '';
+  const patientType = rawType === 'existing' ? 'existing' : rawType === 'new' ? 'new' : '';
   const concern = asCleanMultiline(body?.concern || '', 1000);
 
   if (fullName.length < 2) errors.fullName = 'Please enter your full name (at least 2 characters).';
