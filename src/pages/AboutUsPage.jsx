@@ -84,7 +84,7 @@ export default function AboutUsPage() {
       <section className="bg-[#FFFFFF] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-16 md:py-20">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <EditorialReveal className="lg:col-span-4">
-            <div className="rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#F2F2F2] aspect-[4/5] max-w-[340px] mx-auto lg:mx-0 flex items-end justify-center pt-5 px-4 shadow-[0_12px_32px_rgba(36,61,53,0.06)]">
+            <div className="vc-img-zoom rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#F2F2F2] aspect-[4/5] max-w-[340px] mx-auto lg:mx-0 flex items-end justify-center pt-5 px-4 shadow-[0_12px_32px_rgba(36,61,53,0.06)]">
               <img
                 src={clinicImages.doctorWhiteCoat}
                 alt="Dr. Prateek Tiwari wearing white medical coat"

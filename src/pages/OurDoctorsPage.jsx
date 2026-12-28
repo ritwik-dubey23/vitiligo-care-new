@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, MapPin, Award, Stethoscope } from 'lucide-react';
+import { ArrowRight, MapPin, Award, Stethoscope, Phone } from 'lucide-react';
 import DoctorGallerySlideshow from '../components/DoctorGallerySlideshow.jsx';
 import MagneticButton from '../components/MagneticButton.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { EditorialReveal } from '../components/MotionPrimitives.jsx';
 import { DOCTOR_PROFILE, CLINIC_INFO } from '../data/clinicContent.js';
 
@@ -90,6 +91,11 @@ export default function OurDoctorsPage() {
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </MagneticButton>
+              <WhatsAppButton
+                label="Connect on WhatsApp"
+                variant="outline"
+                className="rounded-full"
+              />
               <Link
                 to="/online-consultation"
                 className="editorial-underline text-sm font-semibold text-[#243D35]"
@@ -100,7 +106,7 @@ export default function OurDoctorsPage() {
           </div>
 
           <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end">
-            <div className="js-doc-hero-img w-full max-w-[400px] rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] shadow-[0_18px_50px_rgba(36,61,53,0.1)]">
+            <div className="js-doc-hero-img vc-img-zoom w-full max-w-[400px] rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] shadow-[0_18px_50px_rgba(36,61,53,0.1)]">
               <div className="aspect-[4/5] w-full">
                 <img
                   src={DOCTOR_PROFILE.heroImage.src}
@@ -119,7 +125,7 @@ export default function OurDoctorsPage() {
       <section className="bg-[#FFFFFF] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-16 md:py-24">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <EditorialReveal className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] p-4 pb-0">
+            <div className="vc-img-zoom rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] p-4 pb-0">
               <div className="aspect-[1/1] w-full flex items-end justify-center">
                 <img
                   src={DOCTOR_PROFILE.profileImage.src}
@@ -199,6 +205,25 @@ export default function OurDoctorsPage() {
                   {DOCTOR_PROFILE.languagesPlaceholder}
                 </dd>
               </div>
+              <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                <dt className="text-[#525752] flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-[#243D35]" aria-hidden="true" />
+                  Direct Phone &amp; WhatsApp
+                </dt>
+                <dd className="flex flex-wrap items-center gap-3 sm:justify-end">
+                  <a
+                    href={CLINIC_INFO.phoneHref}
+                    className="font-semibold text-[#243D35] hover:underline tabular-nums"
+                  >
+                    {CLINIC_INFO.phoneDisplay}
+                  </a>
+                  <WhatsAppButton
+                    label="WhatsApp"
+                    variant="outline"
+                    className="rounded-full px-3.5 py-1.5 min-h-[34px] text-xs"
+                  />
+                </dd>
+              </div>
             </dl>
 
             <p className="text-xs leading-relaxed text-[#525752] bg-[#D8C8B4]/25 border border-[#D8C8B4] rounded-xl px-4 py-3">
@@ -248,7 +273,7 @@ export default function OurDoctorsPage() {
                 >
                   <div className={`lg:col-span-5 ${reversed ? 'lg:order-2' : ''}`}>
                     <div
-                      className="js-doc-clip rounded-2xl overflow-hidden border border-[#D4CFC5] shadow-[0_14px_38px_rgba(36,61,53,0.07)] flex items-end justify-center"
+                      className="js-doc-clip vc-img-zoom rounded-2xl overflow-hidden border border-[#D4CFC5] shadow-[0_14px_38px_rgba(36,61,53,0.07)] flex items-end justify-center"
                       style={{ backgroundColor: item.tone }}
                     >
                       <div className="aspect-[4/5] w-full flex items-end justify-center">
@@ -311,6 +336,10 @@ export default function OurDoctorsPage() {
             >
               Book Consultation
             </Link>
+            <WhatsAppButton
+              label="Connect Directly on WhatsApp"
+              variant="hero"
+            />
             <Link
               to="/our-centres"
               className="inline-flex items-center justify-center px-6 py-3 rounded-md border border-[#F5F1E9]/60 text-[#F5F1E9] text-sm font-medium hover:bg-white/10 transition-colors min-h-[46px]"

@@ -11,8 +11,16 @@ import drPrateekWhiteCoatImg from '../assets/images/dr_prateek_whitecoat.jpg';
 import drPrateekScrubsImg from '../assets/images/dr_prateek_scrubs.jpg';
 import ujjainClinicExteriorImg from '../assets/images/ujjain_clinic_exterior.jpg';
 
+// Supplied anonymised clinical progress, vitiligo awareness & public education images
+import clinicalProgressCase01Img from '../assets/images/clinical_progress_case_01.jpg';
+import clinicalProgressCase02Img from '../assets/images/clinical_progress_case_02.jpg';
+import awarenessVitiligoPressImg from '../assets/images/awareness_vitiligo_press.jpg';
+import awarenessIadvlSkin01Img from '../assets/images/awareness_iadvl_skin_01.jpg';
+import educationIadvlAcneImg from '../assets/images/education_iadvl_acne.jpg';
+import educationIadvlPcodImg from '../assets/images/education_iadvl_pcod.jpg';
+
 /* ==========================================================================
-   Centralized Image Management
+   Centralized Image Management & Clinic Configuration
    Static ES imports keep Vite/Vercel production bundles reliable.
    ========================================================================== */
 
@@ -139,6 +147,9 @@ export const CLINIC_IMAGES = {
   doctorScrubs: drPrateekScrubsImg,
 };
 
+export const DEFAULT_WHATSAPP_MESSAGE =
+  'Hello Vitiligo Care Team, I would like to know more about consultation and treatment options. Please guide me.';
+
 export const CLINIC_INFO = {
   brandName: 'Vitiligo Care',
   tagline: 'Dedicated Vitiligo Care | Expert Guidance. Personalised Care. Continued Support.',
@@ -155,17 +166,35 @@ export const CLINIC_INFO = {
     'https://www.google.com/maps/place/Dr+Prateek+Tiwari/data=!4m2!3m1!1s0x396375475c840c09:0x9f20ce2aebf7b6da?sa=X&ved=1t:242&ictx=111',
   googleMapsEmbedUrl:
     'https://maps.google.com/maps?q=Dr+Prateek+Tiwari,+B-23,+Rishi+Nagar+Main+Shopping+Complex,+Rishi+Nagar,+Ujjain,+Madhya+Pradesh+456010,+India&t=&z=16&ie=UTF8&iwloc=&output=embed',
-  // Kept as alias for any legacy references; now reflects real supplied address
+  // Exact supplied contact number: 09009936310 (India +91)
+  phoneRaw: '09009936310',
+  phoneDisplay: '+91 90099 36310',
+  phoneHref: 'tel:+919009936310',
+  whatsappRaw: '919009936310',
+  whatsappDisplay: '+91 90099 36310',
+  // Backward-compatible aliases now reflecting verified supplied contact number
   addressPlaceholder:
     'B-23, Rishi Nagar Main Shopping Complex, In Front of Auto Stand, Rishi Nagar, Ujjain, Madhya Pradesh 456010, India',
-  phonePlaceholder: '+91 [Phone Number — Pending Confirmation]',
-  whatsappPlaceholder: '+91 [WhatsApp Number — Pending Confirmation]',
+  phonePlaceholder: '+91 90099 36310',
+  whatsappPlaceholder: '+91 90099 36310',
   emailPlaceholder: '[clinic-email@example.com — Pending Confirmation]',
   timings: [
     { days: 'Monday – Saturday', hours: '[Clinic Timings — Confirm Before Launch]' },
     { days: 'Sunday', hours: 'Closed (By prior intimation only)' },
   ],
 };
+
+/**
+ * Generates an official WhatsApp deep-link using the centrally configured number.
+ * Returns null if no valid international number is configured.
+ */
+export function buildWhatsAppUrl(customMessage = DEFAULT_WHATSAPP_MESSAGE) {
+  const digits = String(CLINIC_INFO.whatsappRaw || '').replace(/\D/g, '');
+  if (!digits || digits.length < 10) return null;
+  const intlNumber = digits.startsWith('91') && digits.length === 12 ? digits : `91${digits.slice(-10)}`;
+  const text = encodeURIComponent(customMessage || DEFAULT_WHATSAPP_MESSAGE);
+  return `https://wa.me/${intlNumber}?text=${text}`;
+}
 
 export const TIME_SLOTS = [
   '10:00 AM – 11:30 AM',
@@ -459,5 +488,128 @@ export const DEMO_STORIES = [
     summary:
       'Reserved for an educational journey timeline outlining assessment, stabilisation discussions, and realistic follow-up milestones with full consent.',
     tag: 'Demo Placeholder',
+  },
+];
+
+/* ==========================================================================
+   Patient & Clinical Gallery — Ethically Categorised
+   - No invented patient names, ages, diagnoses, or vitiligo claims.
+   - Anonymised dermatology progress photos are clearly labelled honestly.
+   - Patient Journey intentionally stays empty until consented vitiligo photos
+     are approved, demonstrating graceful empty-category handling.
+   ========================================================================== */
+
+export const PATIENT_GALLERY_CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'patient-journey', label: 'Patient Journey' },
+  { id: 'treatment-progress', label: 'Treatment Progress' },
+  { id: 'awareness', label: 'Awareness' },
+  { id: 'educational', label: 'Educational Images' },
+];
+
+export const PATIENT_GALLERY_ITEMS = [
+  {
+    id: 'clinical-progress-01',
+    category: 'treatment-progress',
+    categoryLabel: 'Treatment Progress',
+    title: 'Clinical Dermatology Progress 01',
+    caption:
+      'Anonymised dermatology clinic record shared by Dr. Prateek Tiwari’s practice (general facial skin care — not a vitiligo case). Individual results vary.',
+    alt: 'Anonymised clinical dermatology before and after progress record with eyes masked',
+    src: clinicalProgressCase01Img,
+    aspectMode: 'portrait',
+    tone: '#EAE7DF',
+    isLowRes: false,
+  },
+  {
+    id: 'clinical-progress-02',
+    category: 'treatment-progress',
+    categoryLabel: 'Treatment Progress',
+    title: 'Clinical Dermatology Progress 02',
+    caption:
+      'Anonymised multi-angle dermatology progress record (general skin care — not labelled as vitiligo). Always consult a qualified dermatologist for individual evaluation.',
+    alt: 'Anonymised four-panel dermatology clinic progress collage with eyes covered',
+    src: clinicalProgressCase02Img,
+    aspectMode: 'square',
+    tone: '#E6EAE2',
+    isLowRes: false,
+  },
+  {
+    id: 'awareness-vitiligo-press',
+    category: 'awareness',
+    categoryLabel: 'Awareness',
+    title: 'World Vitiligo Day — Press Feature',
+    caption:
+      'Hindi newspaper feature covering Dr. Prateek Tiwari’s World Vitiligo Day awareness seminar: vitiligo is non-contagious and awareness supports early care. (Low-resolution scan — higher-res copy recommended.)',
+    alt: 'Hindi press article about World Vitiligo Day awareness seminar by Dr. Prateek Tiwari',
+    src: awarenessVitiligoPressImg,
+    aspectMode: 'portrait',
+    tone: '#ECE3D7',
+    isLowRes: true,
+  },
+  {
+    id: 'awareness-iadvl-01',
+    category: 'awareness',
+    categoryLabel: 'Awareness',
+    title: 'Dermatology Public Awareness 01',
+    caption:
+      'IADVL public awareness visual encouraging timely consultation with a qualified dermatologist for persistent skin irritation. (Thumbnail resolution — higher-res artwork recommended.)',
+    alt: 'IADVL public skin awareness graphic advising consultation with a qualified dermatologist',
+    src: awarenessIadvlSkin01Img,
+    aspectMode: 'portrait',
+    tone: '#F5F1E9',
+    isLowRes: true,
+  },
+  {
+    id: 'educational-consultation-room',
+    category: 'educational',
+    categoryLabel: 'Educational Images',
+    title: 'Evaluation & Consultation Space',
+    caption:
+      'Calm consultation setting dedicated to unhurried clinical history taking, examination, and patient education.',
+    alt: 'Sunlit dermatology consultation room representing patient-centred clinical evaluation',
+    src: heroConsultationImg,
+    aspectMode: 'landscape',
+    tone: '#F5F1E9',
+    isLowRes: false,
+  },
+  {
+    id: 'educational-gentle-skincare',
+    category: 'educational',
+    categoryLabel: 'Educational Images',
+    title: 'Supportive Skin Barrier Care',
+    caption:
+      'Illustrative clinic aesthetic highlighting gentle skin-care habits alongside medical dermatology guidance.',
+    alt: 'Minimalist skincare vessels on natural sandstone representing calm barrier care',
+    src: skinCareStillLifeImg,
+    aspectMode: 'landscape',
+    tone: '#ECE3D7',
+    isLowRes: false,
+  },
+  {
+    id: 'educational-iadvl-acne',
+    category: 'educational',
+    categoryLabel: 'Educational Images',
+    title: 'IADVL Awareness — Acne Care',
+    caption:
+      'Public dermatology education poster advising professional evaluation rather than unverified remedies. (Thumbnail resolution — higher-res copy recommended.)',
+    alt: 'IADVL public dermatology education graphic about consulting a dermatologist',
+    src: educationIadvlAcneImg,
+    aspectMode: 'landscape',
+    tone: '#EAE7DF',
+    isLowRes: true,
+  },
+  {
+    id: 'educational-iadvl-pcod',
+    category: 'educational',
+    categoryLabel: 'Educational Images',
+    title: 'IADVL Awareness — Skin & Health',
+    caption:
+      'Public dermatology education poster promoting qualified specialist care for hormonal skin concerns. (Thumbnail resolution — higher-res copy recommended.)',
+    alt: 'IADVL public awareness graphic about consulting a dermatologist for skin concerns',
+    src: educationIadvlPcodImg,
+    aspectMode: 'square',
+    tone: '#FFFFFF',
+    isLowRes: true,
   },
 ];

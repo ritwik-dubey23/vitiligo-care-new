@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Clock, CheckCircle2, AlertCircle, Loader2 } from '
 import PageHeader from '../components/PageHeader.jsx';
 import ClinicImage from '../components/ClinicImage.jsx';
 import ClinicLocationSection from '../components/ClinicLocationSection.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { EditorialReveal } from '../components/MotionPrimitives.jsx';
 import { clinicImages, CLINIC_INFO } from '../data/clinicContent.js';
 import { submitContactEnquiry, extractApiError } from '../services/api.js';
@@ -128,10 +129,28 @@ export default function ContactUsPage() {
 
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
-                <div>
+                <div className="space-y-2">
                   <p className="font-semibold text-[#243D35]">Phone &amp; WhatsApp</p>
-                  <p className="mt-0.5">Phone: {CLINIC_INFO.phonePlaceholder}</p>
-                  <p className="mt-0.5">WhatsApp: {CLINIC_INFO.whatsappPlaceholder}</p>
+                  <p>
+                    Phone:{' '}
+                    <a
+                      href={CLINIC_INFO.phoneHref}
+                      className="font-semibold text-[#243D35] hover:underline tabular-nums"
+                    >
+                      {CLINIC_INFO.phoneDisplay}
+                    </a>
+                  </p>
+                  <p>
+                    WhatsApp:{' '}
+                    <span className="font-medium text-[#292C29] tabular-nums">
+                      {CLINIC_INFO.whatsappDisplay}
+                    </span>
+                  </p>
+                  <WhatsAppButton
+                    label="Connect Directly on WhatsApp"
+                    variant="primary"
+                    className="px-4 py-2 min-h-[40px] text-xs"
+                  />
                 </div>
               </div>
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Phone } from 'lucide-react';
 import VitaChatWidget from '../components/VitaChatWidget.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { BrandLockup } from '../components/BrandLogo.jsx';
 import { EDITORIAL_EASE } from '../components/MotionPrimitives.jsx';
 import { CLINIC_INFO } from '../data/clinicContent.js';
@@ -181,10 +182,17 @@ export default function MainLayout({ children }) {
                 </nav>
               </div>
 
-              <div className="pt-6 mt-6 border-t border-[#D4CFC5]">
-                <p className="text-xs text-[#525752] mb-3">
+              <div className="pt-6 mt-6 border-t border-[#D4CFC5] space-y-2.5">
+                <p className="text-xs text-[#525752]">
                   Ujjain, Madhya Pradesh · Dedicated Vitiligo Care
                 </p>
+                <a
+                  href={CLINIC_INFO.phoneHref}
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#243D35] hover:underline tabular-nums"
+                >
+                  <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                  {CLINIC_INFO.phoneDisplay}
+                </a>
                 <Link
                   to="/book-consultation"
                   onClick={() => setMenuOpen(false)}
@@ -192,6 +200,11 @@ export default function MainLayout({ children }) {
                 >
                   Book Consultation
                 </Link>
+                <WhatsAppButton
+                  label="Connect on WhatsApp"
+                  variant="primary"
+                  className="w-full"
+                />
               </div>
             </motion.aside>
           </div>
@@ -215,6 +228,22 @@ export default function MainLayout({ children }) {
               <p className="text-xs text-[#A8B5A0] leading-relaxed">
                 {CLINIC_INFO.addressLine1}, {CLINIC_INFO.addressCityLine}
               </p>
+              <div className="pt-1 space-y-2.5">
+                <a
+                  href={CLINIC_INFO.phoneHref}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F1E9] hover:text-[#FFFFFF] hover:underline tabular-nums"
+                >
+                  <Phone className="w-4 h-4 text-[#A8B5A0]" aria-hidden="true" />
+                  {CLINIC_INFO.phoneDisplay}
+                </a>
+                <div>
+                  <WhatsAppButton
+                    label="Connect Directly on WhatsApp"
+                    variant="footer"
+                    className="px-4 py-2.5 min-h-[42px] text-xs"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="lg:col-span-3">

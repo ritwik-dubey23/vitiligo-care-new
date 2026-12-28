@@ -27,7 +27,9 @@ export default function ClinicImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#EAE7DF] ${aspectClassName} ${containerClassName}`}>
+    <div
+      className={`relative vc-img-zoom bg-[#EAE7DF] ${aspectClassName} ${containerClassName}`}
+    >
       {!loaded && (
         <div
           aria-hidden="true"
@@ -41,7 +43,7 @@ export default function ClinicImage({
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
+        className={`w-full h-full object-cover ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${className}`}
       />

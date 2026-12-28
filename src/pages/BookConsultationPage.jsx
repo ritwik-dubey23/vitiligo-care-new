@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, AlertCircle, Search, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
+import { AlertCircle, Search, ArrowRight, ArrowLeft, Loader2, Home, PhoneCall, RotateCcw } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { EDITORIAL_EASE } from '../components/MotionPrimitives.jsx';
-import { TIME_SLOTS } from '../data/clinicContent.js';
+import { TIME_SLOTS, CLINIC_INFO } from '../data/clinicContent.js';
 import {
   submitAppointmentRequest,
   lookupAppointmentRequest,
@@ -42,6 +44,7 @@ export default function BookConsultationPage() {
   const submittingRef = useRef(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successData, setSuccessData] = useState(null);
+  const [submittedSnapshot, setSubmittedSnapshot] = useState(null);
 
   // Private Lookup state
   const [lookupCode, setLookupCode] = useState('');
@@ -128,9 +131,20 @@ export default function BookConsultationPage() {
         ...form,
         age: Number(form.age),
       });
+      if (!response?.success || !response?.data?.referenceCode) {
+        throw new Error(response?.message || 'Booking confirmation could not be verified.');
+      }
+      setSubmittedSnapshot({
+        fullName: response.data.fullName || form.fullName,
+        preferredDate: response.data.preferredDate || form.preferredDate,
+        preferredTimeSlot: response.data.preferredTimeSlot || form.preferredTimeSlot,
+        mobile: form.mobile,
+        referenceCode: response.data.referenceCode,
+      });
       setSuccessData(response);
       setForm({ ...INITIAL_FORM });
       setStep(1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       const parsed = extractApiError(
         err,
@@ -183,6 +197,124 @@ export default function BookConsultationPage() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Multi-Step Request Experience */}
           <div className="lg:col-span-7">
+            {successData && submittedSnapshot ? (
+              <motion.div
+                role="status"
+                aria-live="polite"
+                initial={prefersReduced ? false : { opacity: 0, scale: 0.97, y: 12 }}
+                animate={prefersReduced ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                className="bg-[#F5F1E9] border border-[#D4CFC5] rounded-2xl p-7 sm:p-10 md:p-12 text-center space-y-6 shadow-[0_18px_48px_rgba(36,61,53,0.08)]"
+              >
+                {/* Refined animated checkmark */}
+                <div className="mx-auto w-20 h-20 rounded-full bg-[#243D35] flex items-center justify-center shadow-[0_12px_30px_rgba(36,61,53,0.2)]">
+                  <svg
+                    viewBox="0 0 52 52"
+                    className="w-10 h-10 text-[#F5F1E9]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <motion.path
+                      d="M14 27 L22.5 35.5 L38 18"
+                      initial={prefersReduced ? { pathLength: 1 } : { pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.55, delay: 0.12, ease: EDITORIAL_EASE }}
+                    />
+                  </svg>
+                </div>
+
+                <div className="space-y-2.5 max-w-xl mx-auto">
+                  <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#243D35]">
+                    Congratulations!
+                  </h2>
+                  <p className="text-base font-medium text-[#243D35]">
+                    Your consultation request has been submitted successfully.
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#525752]">
+                    Thank you for choosing Vitiligo Care. Our clinic team will contact you shortly
+                    to assist you with your consultation.
+                  </p>
+                </div>
+
+                {/* Submitted Details Summary */}
+                <dl className="bg-[#FFFFFF] border border-[#D4CFC5] rounded-xl p-5 sm:p-6 text-left grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm max-w-xl mx-auto">
+                  <div>
+                    <dt className="text-xs text-[#525752]">Patient Name</dt>
+                    <dd className="font-semibold text-[#243D35] mt-0.5">
+                      {submittedSnapshot.fullName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#525752]">Request Reference Number</dt>
+                    <dd className="font-mono font-semibold text-[#243D35] mt-0.5 select-all">
+                      {submittedSnapshot.referenceCode}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#525752]">Requested Consultation Date</dt>
+                    <dd className="font-medium text-[#292C29] mt-0.5 tabular-nums">
+                      {submittedSnapshot.preferredDate}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#525752]">Preferred Time</dt>
+                    <dd className="font-medium text-[#292C29] mt-0.5">
+                      {submittedSnapshot.preferredTimeSlot}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2 pt-2 border-t border-[#EAE7DF]">
+                    <dt className="text-xs text-[#525752]">Contact Number</dt>
+                    <dd className="font-medium text-[#292C29] mt-0.5 tabular-nums">
+                      {submittedSnapshot.mobile}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Required Unconfirmed Notice */}
+                <p className="max-w-xl mx-auto bg-[#D8C8B4]/35 border border-[#D8C8B4] rounded-xl px-4 py-3 text-xs sm:text-sm font-medium text-[#292C29] leading-relaxed">
+                  Your appointment is not confirmed yet. Our team will contact you to confirm
+                  availability.
+                </p>
+
+                {/* Action Buttons */}
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <Link
+                    to="/"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors min-h-[46px]"
+                  >
+                    <Home className="w-4 h-4" aria-hidden="true" />
+                    Back to Home
+                  </Link>
+                  <Link
+                    to="/contact-us"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md border border-[#243D35] text-[#243D35] text-sm font-medium hover:bg-[#FFFFFF] transition-colors min-h-[46px]"
+                  >
+                    <PhoneCall className="w-4 h-4" aria-hidden="true" />
+                    Contact Us
+                  </Link>
+                  <WhatsAppButton
+                    label="Connect on WhatsApp"
+                    message={`Hello Vitiligo Care Team, I have submitted a consultation request (Ref: ${submittedSnapshot.referenceCode}) for ${submittedSnapshot.preferredDate} (${submittedSnapshot.preferredTimeSlot}). Please assist with confirmation.`}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuccessData(null);
+                    setSubmittedSnapshot(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525752] hover:text-[#243D35] transition-colors cursor-pointer pt-1"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Submit another consultation request
+                </button>
+              </motion.div>
+            ) : (
             <div className="bg-[#F5F1E9] border border-[#D4CFC5] rounded-2xl p-6 md:p-9">
               {/* Step Indicator */}
               <div className="flex items-center justify-between gap-2 pb-6 mb-7 border-b border-[#D4CFC5]">
@@ -225,33 +357,6 @@ export default function BookConsultationPage() {
                   );
                 })}
               </div>
-
-              {successData && (
-                <motion.div
-                  role="status"
-                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-                  animate={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-                  className="mb-7 bg-[#A8B5A0]/30 border border-[#A8B5A0] rounded-xl p-5 text-sm text-[#243D35]"
-                >
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#243D35]" />
-                    <div className="space-y-1.5">
-                      <p className="font-semibold">Consultation Request Received</p>
-                      <p className="text-[#292C29] leading-relaxed">{successData.message}</p>
-                      <p className="text-xs pt-1 tabular-nums">
-                        Reference Code:{' '}
-                        <strong className="font-semibold select-all">
-                          {successData.data.referenceCode}
-                        </strong>
-                      </p>
-                      <p className="text-xs text-[#292C29]">
-                        Preferred Slot: {successData.data.preferredDate} ·{' '}
-                        {successData.data.preferredTimeSlot}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
 
               {errorMsg && (
                 <div
@@ -577,19 +682,34 @@ export default function BookConsultationPage() {
                 </AnimatePresence>
               </form>
             </div>
+            )}
           </div>
 
           {/* Right Sidebar */}
           <aside className="lg:col-span-5 space-y-6">
-            <div className="border border-[#D4CFC5] rounded-2xl p-6 bg-[#FFFFFF]">
-              <h3 className="font-display text-xl font-normal text-[#243D35]">
-                Before Your Consultation
-              </h3>
-              <ul className="mt-3 space-y-2.5 text-sm text-[#525752] leading-relaxed">
-                <li>• Bring any previous dermatology prescriptions or lab reports if available.</li>
-                <li>• Note approximately when you first noticed any skin changes.</li>
-                <li>• Feel free to list questions so your visit remains calm and unhurried.</li>
-              </ul>
+            <div className="border border-[#D4CFC5] rounded-2xl p-6 bg-[#FFFFFF] space-y-4">
+              <div>
+                <h3 className="font-display text-xl font-normal text-[#243D35]">
+                  Before Your Consultation
+                </h3>
+                <ul className="mt-3 space-y-2.5 text-sm text-[#525752] leading-relaxed">
+                  <li>• Bring any previous dermatology prescriptions or lab reports if available.</li>
+                  <li>• Note approximately when you first noticed any skin changes.</li>
+                  <li>• Feel free to list questions so your visit remains calm and unhurried.</li>
+                </ul>
+              </div>
+              <div className="pt-4 border-t border-[#EAE7DF] space-y-2.5">
+                <p className="text-xs text-[#525752]">
+                  Prefer speaking directly with the clinic team?
+                </p>
+                <a
+                  href={CLINIC_INFO.phoneHref}
+                  className="block text-sm font-semibold text-[#243D35] hover:underline"
+                >
+                  Call: {CLINIC_INFO.phoneDisplay}
+                </a>
+                <WhatsAppButton label="Connect on WhatsApp" className="w-full" />
+              </div>
             </div>
 
             <div className="border border-[#D4CFC5] rounded-2xl p-6 bg-[#F5F1E9]">

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import ClinicImage from '../components/ClinicImage.jsx';
 import ClinicLocationSection from '../components/ClinicLocationSection.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { EditorialReveal, StaggerGroup, StaggerItem } from '../components/MotionPrimitives.jsx';
 import {
   heroDoctorImage,
@@ -161,7 +162,7 @@ export default function HomePage() {
               individual clinical evaluation, and calm long-term patient support — without rushed
               visits or exaggerated promises.
             </p>
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 to="/book-consultation"
                 className="js-hero-cta inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#F5F1E9] text-[#243D35] text-sm font-semibold hover:bg-[#FFFFFF] transition-colors min-h-[46px]"
@@ -169,14 +170,23 @@ export default function HomePage() {
                 Book Consultation
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-              <Link
-                to="/our-doctors"
-                className="js-hero-cta inline-flex items-center justify-center px-6 py-3 rounded-md border border-[#F5F1E9]/55 text-[#F5F1E9] text-sm font-medium hover:bg-white/10 transition-colors min-h-[46px]"
-              >
-                Meet {DOCTOR_PROFILE.name}
-              </Link>
+              <WhatsAppButton
+                label="Connect Directly on WhatsApp"
+                variant="hero"
+                className="js-hero-cta"
+              />
             </div>
-            <p className="js-hero-meta text-xs text-[#D8C8B4] flex items-center gap-2 pt-2">
+            <p className="js-hero-meta text-xs text-[#E6EAE2]/90">
+              Have a question? Connect with our clinic team directly on{' '}
+              <a
+                href={CLINIC_INFO.phoneHref}
+                className="underline decoration-[#D8C8B4]/60 underline-offset-2 text-[#F5F1E9] hover:text-[#FFFFFF]"
+              >
+                {CLINIC_INFO.phoneDisplay}
+              </a>
+              .
+            </p>
+            <p className="js-hero-meta text-xs text-[#D8C8B4] flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-[#D8C8B4] shrink-0" aria-hidden="true" />
               <span>
                 {CLINIC_INFO.addressLine1}, {CLINIC_INFO.city}, {CLINIC_INFO.state} 456010
@@ -186,7 +196,7 @@ export default function HomePage() {
 
           {/* Real Doctor Hero Portrait — Sharp, Uncropped, Completely Unobstructed */}
           <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end">
-            <div className="js-hero-portrait relative w-full max-w-[400px] lg:max-w-[430px] rounded-2xl overflow-hidden border border-[#F5F1E9]/20 shadow-[0_24px_60px_rgba(10,20,16,0.42)] bg-[#1B2F28]">
+            <div className="js-hero-portrait vc-img-zoom relative w-full max-w-[400px] lg:max-w-[430px] rounded-2xl overflow-hidden border border-[#F5F1E9]/20 shadow-[0_24px_60px_rgba(10,20,16,0.42)] bg-[#1B2F28]">
               <div className="js-hero-parallax will-change-transform">
                 <div className="js-hero-portrait-img will-change-transform aspect-[4/5] w-full">
                   <img
@@ -268,7 +278,7 @@ export default function HomePage() {
       <section className="bg-[#F5F1E9] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-16 md:py-24">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <div className="lg:col-span-5">
-            <div className="js-gsap-clip-reveal rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] shadow-[0_14px_40px_rgba(36,61,53,0.06)]">
+            <div className="js-gsap-clip-reveal vc-img-zoom rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#FFFFFF] shadow-[0_14px_40px_rgba(36,61,53,0.06)]">
               <div className="aspect-[4/4] sm:aspect-[5/4] lg:aspect-[1/1] w-full flex items-end justify-center bg-[#FFFFFF] pt-6 px-4">
                 <img
                   src={doctorProfileImage.src}
@@ -431,7 +441,7 @@ export default function HomePage() {
       <section className="bg-[#243D35] text-[#F5F1E9] px-5 sm:px-8 lg:px-10 py-16 md:py-20">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-3 flex justify-center lg:justify-start">
-            <div className="js-gsap-clip-reveal w-44 sm:w-52 lg:w-full max-w-[240px] aspect-[4/5] rounded-2xl overflow-hidden border border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
+            <div className="js-gsap-clip-reveal vc-img-zoom w-44 sm:w-52 lg:w-full max-w-[240px] aspect-[4/5] rounded-2xl overflow-hidden border border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
               <img
                 src={clinicImages.doctorScrubs}
                 alt="Dr. Prateek Tiwari in clinical scrubs ready for consultation"

@@ -108,6 +108,23 @@
   opacity: 1;
 }
 
+/* Google Images-style subtle hover zoom (desktop/pointer devices only) */
+.vc-img-zoom {
+  overflow: hidden;
+}
+
+.vc-img-zoom img {
+  transform: scale(1);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease-out;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vc-img-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+
 @keyframes vc-shimmer {
   0% {
     background-position: 200% 0;
