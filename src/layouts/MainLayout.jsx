@@ -65,7 +65,12 @@ export default function MainLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F1E9] text-[#292C29]">
       {/* Clean Sticky Dermatology Clinic Navbar */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#D4CFC5]">
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+        className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#D4CFC5]"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-[76px] sm:h-[88px] md:h-[98px] lg:h-[108px] xl:h-[116px] flex items-center justify-between gap-4">
           <Link to="/" aria-label="Vitiligo Care Home" className="shrink-0 flex items-center py-1">
             <BrandLockup variant="dark" placement="header" />
@@ -118,7 +123,7 @@ export default function MainLayout({ children }) {
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile & Tablet Navigation Drawer */}
       <AnimatePresence>

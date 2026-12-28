@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { CheckCircle2, AlertCircle, UploadCloud, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, UploadCloud, X, Loader2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import { StaggerGroup, StaggerItem } from '../components/MotionPrimitives.jsx';
 import { submitOnlineConsultation, extractApiError } from '../services/api.js';
@@ -44,6 +44,7 @@ export default function OnlineConsultationPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successData, setSuccessData] = useState(null);
   const fileInputRef = useRef(null);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -92,10 +93,44 @@ export default function OnlineConsultationPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
+  function validateForm() {
+    const errors = {};
+    if (form.fullName.trim().length < 2) errors.fullName = 'Please enter your full name.';
+    const digits = form.mobile
+      .replace(/[\s\-+()]/g, '')
+      .replace(/^91(\d{10})$/, '$1')
+      .replace(/^0(\d{10})$/, '$1');
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      errors.mobile = 'Please enter a valid 10-digit Indian mobile number.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      errors.email = 'Please enter a valid email address.';
+    }
+    const ageNum = form.age.trim() !== '' ? Number(form.age) : NaN;
+    if (!Number.isInteger(ageNum) || ageNum < 1 || ageNum > 120) {
+      errors.age = 'Please enter a valid age between 1 and 120.';
+    }
+    if (form.city.trim().length < 2) errors.city = 'Please enter your city.';
+    if (form.description.trim().length < 10) {
+      errors.description = 'Please share a brief description of your concern (at least 10 characters).';
+    }
+    if (!form.consentAccepted) {
+      errors.consentAccepted = 'Please confirm consent for private medical review before submitting.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting || submittingRef.current) return;
     setErrorMsg('');
-    setFieldErrors({});
+    if (!validateForm()) {
+      setErrorMsg('Please review the highlighted fields before submitting your online consultation request.');
+      return;
+    }
+
+    submittingRef.current = true;
     setSuccessData(null);
     setSubmitting(true);
 
@@ -120,6 +155,7 @@ export default function OnlineConsultationPage() {
       setErrorMsg(parsed.message);
       if (parsed.errors) setFieldErrors(parsed.errors);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -447,8 +483,9 @@ export default function OnlineConsultationPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
               >
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 {submitting ? 'Submitting Request...' : 'Submit Online Request'}
               </button>
             </form>

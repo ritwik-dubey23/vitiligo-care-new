@@ -2,9 +2,19 @@
  * Classifies AI provider errors into safe, secret-free categories and decides
  * whether fallback to the next configured provider should occur.
  */
+function sanitizeDetailCode(raw) {
+  if (!raw) return '';
+  const cleaned = String(raw).trim();
+  if (/^[a-zA-Z0-9_.-]{2,48}$/.test(cleaned)) {
+    return cleaned;
+  }
+  return '';
+}
+
 export function classifyProviderError(err) {
   const status = Number(err?.status || err?.statusCode) || 0;
-  const code = String(err?.code || err?.error?.code || '');
+  const code = String(err?.code || err?.error?.code || err?.error?.status || '');
+  const detailCode = sanitizeDetailCode(code);
   const name = String(err?.name || '');
   const msg = String(err?.message || '');
 
@@ -12,6 +22,7 @@ export function classifyProviderError(err) {
   if (err?.isSafetyRefusal || err?.category === 'safety_refusal') {
     return {
       category: 'safety_refusal',
+      detailCode: 'safety_refusal',
       statusCode: 200,
       shouldFallback: false,
       message:
@@ -22,6 +33,7 @@ export function classifyProviderError(err) {
   if (err?.category === 'user_validation') {
     return {
       category: 'user_validation',
+      detailCode: 'user_validation',
       statusCode: 400,
       shouldFallback: false,
       message: err.message || 'Please enter a valid question for Vita.',
@@ -31,6 +43,7 @@ export function classifyProviderError(err) {
   if (err?.category === 'not_configured') {
     return {
       category: 'not_configured',
+      detailCode: 'not_configured',
       statusCode: 503,
       shouldFallback: true,
       message: 'Provider is not configured.',
@@ -47,6 +60,7 @@ export function classifyProviderError(err) {
   ) {
     return {
       category: 'timeout',
+      detailCode: detailCode || 'timeout',
       statusCode: 504,
       shouldFallback: true,
       message: 'Provider request timed out.',
@@ -56,12 +70,13 @@ export function classifyProviderError(err) {
   // Quota / rate limits
   if (
     status === 429 ||
-    /RESOURCE_EXHAUSTED|insufficient_quota|rate[_ ]?limit|quota/i.test(msg) ||
-    /insufficient_quota|rate_limit/i.test(code)
+    /RESOURCE_EXHAUSTED|insufficient_quota|credit_balance|rate[_ ]?limit|quota/i.test(msg) ||
+    /insufficient_quota|credit_balance|rate_limit/i.test(code)
   ) {
-    const isQuota = /insufficient_quota|quota|RESOURCE_EXHAUSTED/i.test(`${msg} ${code}`);
+    const isQuota = /insufficient_quota|credit_balance|quota|RESOURCE_EXHAUSTED/i.test(`${msg} ${code}`);
     return {
       category: isQuota ? 'quota' : 'rate_limit',
+      detailCode: detailCode || (isQuota ? 'insufficient_quota' : 'rate_limit_exceeded'),
       statusCode: 429,
       shouldFallback: true,
       message: isQuota ? 'Provider quota exceeded.' : 'Provider rate limit reached.',
@@ -78,6 +93,7 @@ export function classifyProviderError(err) {
   ) {
     return {
       category: 'auth_invalid',
+      detailCode: detailCode || 'invalid_api_key',
       statusCode: status || 401,
       shouldFallback: true,
       message: 'Provider authentication failed.',
@@ -96,6 +112,7 @@ export function classifyProviderError(err) {
   ) {
     return {
       category: 'unavailable',
+      detailCode: detailCode || (status === 404 ? 'model_not_found' : 'service_unavailable'),
       statusCode: status || 503,
       shouldFallback: true,
       message: 'Provider service temporarily unavailable.',
@@ -106,6 +123,7 @@ export function classifyProviderError(err) {
   if (status >= 500) {
     return {
       category: 'server_error',
+      detailCode: detailCode || `http_${status}`,
       statusCode: status,
       shouldFallback: true,
       message: 'Provider encountered a temporary error.',
@@ -116,6 +134,7 @@ export function classifyProviderError(err) {
   if (err?.category === 'empty_response') {
     return {
       category: 'empty_response',
+      detailCode: 'empty_response',
       statusCode: 502,
       shouldFallback: true,
       message: 'Provider returned an empty response.',
@@ -127,6 +146,7 @@ export function classifyProviderError(err) {
     const looksLikeKeyError = /key|auth|credential/i.test(msg);
     return {
       category: looksLikeKeyError ? 'auth_invalid' : 'bad_request',
+      detailCode: detailCode || (looksLikeKeyError ? 'invalid_api_key' : 'bad_request'),
       statusCode: 400,
       shouldFallback: looksLikeKeyError,
       message: looksLikeKeyError
@@ -138,6 +158,7 @@ export function classifyProviderError(err) {
   // Unknown upstream error — safe to try fallback
   return {
     category: 'unknown_error',
+    detailCode: detailCode || 'unknown_error',
     statusCode: status || 502,
     shouldFallback: true,
     message: 'Provider request failed.',

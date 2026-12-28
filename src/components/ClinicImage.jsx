@@ -9,6 +9,7 @@ export default function ClinicImage({
   aspectClassName = '',
   loading = 'lazy',
 }) {
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -26,14 +27,23 @@ export default function ClinicImage({
   }
 
   return (
-    <div className={`overflow-hidden bg-[#F5F1E9] ${aspectClassName} ${containerClassName}`}>
+    <div className={`relative overflow-hidden bg-[#EAE7DF] ${aspectClassName} ${containerClassName}`}>
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 vc-skeleton pointer-events-none"
+        />
+      )}
       <img
         src={src}
         alt={alt}
         loading={loading}
         referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`w-full h-full object-cover ${className}`}
+        className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        } ${className}`}
       />
     </div>
   );

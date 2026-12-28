@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MapPin, Phone, Mail, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { MapPin, Phone, Mail, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import ClinicImage from '../components/ClinicImage.jsx';
 import { EditorialReveal } from '../components/MotionPrimitives.jsx';
@@ -8,8 +8,9 @@ import { submitContactEnquiry, extractApiError } from '../services/api.js';
 
 const INITIAL_FORM = {
   fullName: '',
-  email: '',
   phone: '',
+  city: '',
+  email: '',
   subject: 'General Enquiry',
   message: '',
 };
@@ -18,6 +19,7 @@ export default function ContactUsPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successData, setSuccessData] = useState(null);
 
@@ -32,10 +34,41 @@ export default function ContactUsPage() {
     }
   }
 
+  function validateForm() {
+    const errors = {};
+    if (form.fullName.trim().length < 2) {
+      errors.fullName = 'Please enter your full name.';
+    }
+    const digits = form.phone
+      .replace(/[\s\-+()]/g, '')
+      .replace(/^91(\d{10})$/, '$1')
+      .replace(/^0(\d{10})$/, '$1');
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      errors.phone = 'Please enter a valid 10-digit Indian mobile number.';
+    }
+    if (form.city.trim().length < 2) {
+      errors.city = 'Please enter your city.';
+    }
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      errors.email = 'If provided, please enter a valid email address.';
+    }
+    if (form.message.trim().length < 10) {
+      errors.message = 'Please write at least 10 characters in your message.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting || submittingRef.current) return;
     setErrorMsg('');
-    setFieldErrors({});
+    if (!validateForm()) {
+      setErrorMsg('Please review the highlighted fields and try again.');
+      return;
+    }
+
+    submittingRef.current = true;
     setSuccessData(null);
     setSubmitting(true);
 
@@ -51,6 +84,7 @@ export default function ContactUsPage() {
       setErrorMsg(parsed.message);
       if (parsed.errors) setFieldErrors(parsed.errors);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -140,7 +174,7 @@ export default function ContactUsPage() {
             </h2>
             <p className="text-sm text-[#525752] mb-6">
               For urgent medical concerns, please visit a qualified doctor in person rather than
-              waiting for an email reply.
+              waiting for a clinic callback.
             </p>
 
             {successData && (
@@ -179,18 +213,23 @@ export default function ContactUsPage() {
                     htmlFor="cnt-name"
                     className="block text-sm font-medium text-[#243D35] mb-1.5"
                   >
-                    Full Name *
+                    Name *
                   </label>
                   <input
                     id="cnt-name"
                     type="text"
                     required
+                    aria-invalid={Boolean(fieldErrors.fullName)}
+                    aria-describedby={fieldErrors.fullName ? 'cnt-name-err' : undefined}
                     value={form.fullName}
                     onChange={(e) => updateField('fullName', e.target.value)}
+                    placeholder="Enter your full name"
                     className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
                   />
                   {fieldErrors.fullName && (
-                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.fullName}</p>
+                    <p id="cnt-name-err" className="text-xs text-[#9B2219] mt-1">
+                      {fieldErrors.fullName}
+                    </p>
                   )}
                 </div>
 
@@ -199,19 +238,24 @@ export default function ContactUsPage() {
                     htmlFor="cnt-phone"
                     className="block text-sm font-medium text-[#243D35] mb-1.5"
                   >
-                    Mobile Number (Optional)
+                    Mobile Number *
                   </label>
                   <input
                     id="cnt-phone"
                     type="tel"
                     inputMode="numeric"
+                    required
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? 'cnt-phone-err' : undefined}
                     value={form.phone}
                     onChange={(e) => updateField('phone', e.target.value)}
                     placeholder="10-digit Indian mobile"
                     className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
                   />
                   {fieldErrors.phone && (
-                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.phone}</p>
+                    <p id="cnt-phone-err" className="text-xs text-[#9B2219] mt-1">
+                      {fieldErrors.phone}
+                    </p>
                   )}
                 </div>
               </div>
@@ -219,46 +263,75 @@ export default function ContactUsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
-                    htmlFor="cnt-email"
+                    htmlFor="cnt-city"
                     className="block text-sm font-medium text-[#243D35] mb-1.5"
                   >
-                    Email Address *
+                    City *
                   </label>
                   <input
-                    id="cnt-email"
-                    type="email"
+                    id="cnt-city"
+                    type="text"
                     required
-                    value={form.email}
-                    onChange={(e) => updateField('email', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.city)}
+                    aria-describedby={fieldErrors.city ? 'cnt-city-err' : undefined}
+                    value={form.city}
+                    onChange={(e) => updateField('city', e.target.value)}
+                    placeholder="e.g., Ujjain"
                     className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
                   />
-                  {fieldErrors.email && (
-                    <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.email}</p>
+                  {fieldErrors.city && (
+                    <p id="cnt-city-err" className="text-xs text-[#9B2219] mt-1">
+                      {fieldErrors.city}
+                    </p>
                   )}
                 </div>
 
                 <div>
                   <label
-                    htmlFor="cnt-subject"
+                    htmlFor="cnt-email"
                     className="block text-sm font-medium text-[#243D35] mb-1.5"
                   >
-                    Subject
+                    Email (Optional)
                   </label>
-                  <select
-                    id="cnt-subject"
-                    value={form.subject}
-                    onChange={(e) => updateField('subject', e.target.value)}
+                  <input
+                    id="cnt-email"
+                    type="email"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'cnt-email-err' : undefined}
+                    value={form.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    placeholder="you@example.com"
                     className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
-                  >
-                    <option value="General Enquiry">General Enquiry</option>
-                    <option value="Consultation Timing">Consultation Timing</option>
-                    <option value="Treatment Information">Treatment Information</option>
-                    <option value="Online Consultation Question">
-                      Online Consultation Question
-                    </option>
-                    <option value="Feedback">Feedback</option>
-                  </select>
+                  />
+                  {fieldErrors.email && (
+                    <p id="cnt-email-err" className="text-xs text-[#9B2219] mt-1">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="cnt-subject"
+                  className="block text-sm font-medium text-[#243D35] mb-1.5"
+                >
+                  Subject
+                </label>
+                <select
+                  id="cnt-subject"
+                  value={form.subject}
+                  onChange={(e) => updateField('subject', e.target.value)}
+                  className="w-full min-h-[46px] px-3.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none"
+                >
+                  <option value="General Enquiry">General Enquiry</option>
+                  <option value="Consultation Timing">Consultation Timing</option>
+                  <option value="Treatment Information">Treatment Information</option>
+                  <option value="Online Consultation Question">
+                    Online Consultation Question
+                  </option>
+                  <option value="Feedback">Feedback</option>
+                </select>
               </div>
 
               <div>
@@ -272,21 +345,26 @@ export default function ContactUsPage() {
                   id="cnt-message"
                   rows={4}
                   required
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'cnt-message-err' : undefined}
                   value={form.message}
                   onChange={(e) => updateField('message', e.target.value)}
                   placeholder="Write your question or enquiry here (minimum 10 characters)..."
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#C9C2B6] bg-[#FFFFFF] text-sm text-[#292C29] focus:border-[#243D35] focus:outline-none resize-y"
                 />
                 {fieldErrors.message && (
-                  <p className="text-xs text-[#9B2219] mt-1">{fieldErrors.message}</p>
+                  <p id="cnt-message-err" className="text-xs text-[#9B2219] mt-1">
+                    {fieldErrors.message}
+                  </p>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
               >
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 {submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}
               </button>
             </form>

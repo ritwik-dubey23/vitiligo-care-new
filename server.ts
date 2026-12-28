@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { connectDatabase } from './server/config/db.js';
+import { validateAiConfiguration } from './server/services/geminiService.js';
 import apiRouter from './server/routes/api.js';
 import { errorHandler, notFoundHandler } from './server/middleware/errorHandler.js';
 
@@ -16,6 +17,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 async function bootstrapServer() {
   await connectDatabase();
+  validateAiConfiguration();
 
   const app = express();
   app.set('trust proxy', 1);

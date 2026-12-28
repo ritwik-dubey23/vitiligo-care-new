@@ -40,6 +40,7 @@ export default function VitaChatWidget() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const abortRef = useRef(null);
+  const isSendingRef = useRef(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -63,8 +64,9 @@ export default function VitaChatWidget() {
 
   async function handleSend(textOverride) {
     const trimmed = (typeof textOverride === 'string' ? textOverride : inputValue).trim();
-    if (!trimmed || isSending) return;
+    if (!trimmed || isSending || isSendingRef.current) return;
 
+    isSendingRef.current = true;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -87,22 +89,32 @@ export default function VitaChatWidget() {
     setIsSending(true);
     setStreamingId(assistantId);
 
+    let receivedAnyDelta = false;
+
     try {
       await streamVitaMessage({
         message: trimmed,
         history: nextHistory,
         signal: controller.signal,
         onDelta: (chunk) => {
+          if (chunk) receivedAnyDelta = true;
           setMessages((prev) =>
             prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + chunk } : m))
           );
         },
         onDone: (nextFollowUps) => {
+          isSendingRef.current = false;
           setStreamingId(null);
           setIsSending(false);
+          if (!receivedAnyDelta) {
+            setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
+            setErrorMsg('Vita could not generate a response right now. Please try again shortly.');
+            return;
+          }
           setFollowUps(nextFollowUps);
         },
         onError: (msg) => {
+          isSendingRef.current = false;
           setStreamingId(null);
           setIsSending(false);
           setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
@@ -110,6 +122,7 @@ export default function VitaChatWidget() {
         },
       });
     } catch (err) {
+      isSendingRef.current = false;
       if (err?.name === 'AbortError') return;
       setStreamingId(null);
       setIsSending(false);
@@ -130,6 +143,7 @@ export default function VitaChatWidget() {
 
   function handleReset() {
     abortRef.current?.abort();
+    isSendingRef.current = false;
     setMessages([INITIAL_MESSAGE]);
     setFollowUps([]);
     setFeedbackMap({});

@@ -6,31 +6,73 @@ const ALL_UNAVAILABLE_MESSAGE =
 
 const lastOutcomes = {};
 
-function getProviderTimeoutMs() {
-  const parsed = Number(process.env.AI_PROVIDER_TIMEOUT_MS);
+export function getProviderTimeoutMs() {
+  const raw = process.env.AI_PROVIDER_TIMEOUT_MS?.trim();
+  if (!raw) return 10000;
+  const parsed = Number(raw);
   if (Number.isFinite(parsed) && parsed >= 2000 && parsed <= 30000) {
     return parsed;
   }
   return 10000;
 }
 
-function logProviderEvent({ provider, event, category, statusCode, latencyMs }) {
+export function validateAiConfiguration() {
+  const status = getProvidersStatus();
+  const rawTimeout = process.env.AI_PROVIDER_TIMEOUT_MS?.trim();
+  const effectiveTimeoutMs = getProviderTimeoutMs();
+  const rawPriority = process.env.AI_PROVIDER_PRIORITY?.trim();
+  const timeoutValid =
+    !rawTimeout || (Number.isFinite(Number(rawTimeout)) && Number(rawTimeout) >= 2000 && Number(rawTimeout) <= 30000);
+
+  const validKeys = ['gemini', 'openai', 'groq'];
+  const invalidPriorityEntries = rawPriority
+    ? rawPriority
+        .split(',')
+        .map((p) => p.trim().toLowerCase())
+        .filter((p) => p && !validKeys.includes(p))
+    : [];
+
+  console.info(
+    `[Vita AI Config] gemini=${status.configured.gemini} openai=${status.configured.openai} groq=${status.configured.groq} priority=${status.priority.join(',')} timeoutMs=${effectiveTimeoutMs}`
+  );
+  if (!timeoutValid) {
+    console.warn(
+      `[Vita AI Config] AI_PROVIDER_TIMEOUT_MS is invalid or outside 2000-30000ms; using safe default ${effectiveTimeoutMs}ms.`
+    );
+  }
+  if (invalidPriorityEntries.length > 0) {
+    console.warn(
+      `[Vita AI Config] Ignored unsupported AI_PROVIDER_PRIORITY entries: ${invalidPriorityEntries.join(', ')}`
+    );
+  }
+
+  return {
+    ...status,
+    effectiveTimeoutMs,
+    timeoutValid,
+    invalidPriorityEntries,
+  };
+}
+
+function logProviderEvent({ provider, event, category, detailCode, statusCode, latencyMs }) {
   lastOutcomes[provider] = {
     event,
     category: category || 'ok',
+    detailCode: detailCode || 'ok',
     statusCode: statusCode || 200,
     latencyMs,
     at: new Date().toISOString(),
   };
   // Never log API keys, prompts, or patient information
   console.info(
-    `[Vita AI] provider=${provider} event=${event} category=${category || 'ok'} status=${statusCode || 200} latencyMs=${latencyMs}`
+    `[Vita AI] provider=${provider} event=${event} category=${category || 'ok'} code=${detailCode || 'ok'} status=${statusCode || 200} latencyMs=${latencyMs}`
   );
 }
 
 export function getAssistantStatus() {
   return {
     ...getProvidersStatus(),
+    timeoutMs: getProviderTimeoutMs(),
     lastOutcomes: { ...lastOutcomes },
   };
 }
@@ -46,6 +88,7 @@ export async function generateWithFallback({ message, history, providerOverrides
         provider: provider.name,
         event: 'skip',
         category: 'not_configured',
+        detailCode: 'not_configured',
         statusCode: 503,
         latencyMs: 0,
       });
@@ -60,6 +103,7 @@ export async function generateWithFallback({ message, history, providerOverrides
         provider: provider.name,
         event: 'success',
         category: 'ok',
+        detailCode: 'ok',
         statusCode: 200,
         latencyMs: Date.now() - start,
       });
@@ -73,6 +117,7 @@ export async function generateWithFallback({ message, history, providerOverrides
         provider: provider.name,
         event: info.shouldFallback ? 'fallback' : 'stop',
         category: info.category,
+        detailCode: info.detailCode,
         statusCode: info.statusCode,
         latencyMs: Date.now() - start,
       });
@@ -128,6 +173,7 @@ export async function streamWithFallback({
         provider: provider.name,
         event: 'skip',
         category: 'not_configured',
+        detailCode: 'not_configured',
         statusCode: 503,
         latencyMs: 0,
       });
@@ -155,6 +201,7 @@ export async function streamWithFallback({
         provider: provider.name,
         event: 'stream_success',
         category: 'ok',
+        detailCode: 'ok',
         statusCode: 200,
         latencyMs: Date.now() - start,
       });
@@ -168,6 +215,7 @@ export async function streamWithFallback({
         provider: provider.name,
         event: !emittedAny && info.shouldFallback ? 'fallback' : 'stop',
         category: info.category,
+        detailCode: info.detailCode,
         statusCode: info.statusCode,
         latencyMs: Date.now() - start,
       });

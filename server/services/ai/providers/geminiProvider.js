@@ -60,7 +60,7 @@ export const geminiProvider = {
     }
 
     const ai = getClient(apiKey);
-    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
     const input = buildConversationInput(history, message);
 
     try {
@@ -98,11 +98,12 @@ export const geminiProvider = {
     }
 
     const ai = getClient(apiKey);
-    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
     const input = buildConversationInput(history, message);
     const splitter = createFollowUpStreamSplitter(onDelta);
 
     try {
+      const deadline = Date.now() + timeoutMs;
       const stream = await withTimeout(
         ai.interactions.create({
           model,
@@ -116,8 +117,15 @@ export const geminiProvider = {
         'Gemini'
       );
 
-      for await (const event of stream) {
+      const iterator = stream[Symbol.asyncIterator]();
+      while (true) {
         if (isAborted?.()) break;
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          throw createCategorizedError('timeout', `Gemini stream timed out after ${timeoutMs}ms`, 504);
+        }
+        const { value: event, done } = await withTimeout(iterator.next(), remaining, 'Gemini');
+        if (done) break;
         if (event?.event_type === 'step.delta' && event?.delta?.type === 'text' && event.delta.text) {
           splitter.push(event.delta.text);
         }

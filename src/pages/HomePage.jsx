@@ -1,5 +1,16 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, UserRound, MapPin, ShieldCheck, Clock, HeartHandshake, Stethoscope } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  ArrowRight,
+  UserRound,
+  MapPin,
+  ShieldCheck,
+  Clock,
+  HeartHandshake,
+  Stethoscope,
+} from 'lucide-react';
 import ClinicImage from '../components/ClinicImage.jsx';
 import { EditorialReveal, StaggerGroup, StaggerItem } from '../components/MotionPrimitives.jsx';
 import {
@@ -11,24 +22,128 @@ import {
   DOCTOR_PLACEHOLDERS,
 } from '../data/clinicContent.js';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const WHY_ICONS = [Stethoscope, ShieldCheck, HeartHandshake, Clock];
+
+const HERO_HEADLINE_LINES = [
+  'A More Informed Journey',
+  'Towards Vitiligo Care',
+];
 
 export default function HomePage() {
   const leadDoctor = DOCTOR_PLACEHOLDERS[0];
+  const heroRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return undefined;
+
+    const mm = gsap.matchMedia(heroEl);
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // Coordinated editorial hero entrance timeline (transform, opacity, clip-path only)
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        delay: 0.18,
+      });
+
+      tl.fromTo(
+        '.js-hero-kicker',
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.6 }
+      )
+        .fromTo(
+          '.js-hero-line',
+          { opacity: 0, yPercent: 105 },
+          { opacity: 1, yPercent: 0, duration: 0.85, stagger: 0.11 },
+          '-=0.35'
+        )
+        .fromTo(
+          '.js-hero-copy',
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.68 },
+          '-=0.45'
+        )
+        .fromTo(
+          '.js-hero-cta',
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.58, stagger: 0.08 },
+          '-=0.42'
+        )
+        .fromTo(
+          '.js-hero-meta',
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.55 },
+          '-=0.35'
+        )
+        .fromTo(
+          '.js-hero-media',
+          { clipPath: 'inset(7% 0% 0% 0% round 12px)', opacity: 0.88 },
+          { clipPath: 'inset(0% 0% 0% 0% round 12px)', opacity: 1, duration: 1.05, ease: 'power4.out' },
+          0.12
+        )
+        .fromTo(
+          '.js-hero-media-inner',
+          { scale: 1.07 },
+          { scale: 1, duration: 1.25, ease: 'power3.out' },
+          0.12
+        );
+
+      // Subtle continuous drift on quiet ambient background accent
+      gsap.to('.js-hero-ambient', {
+        xPercent: 5,
+        yPercent: -4,
+        duration: 14,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    });
+
+    // Desktop-only scroll-scrub photographic parallax (simplified on mobile)
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.to('.js-hero-parallax', {
+        yPercent: 6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroEl,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <div className="bg-[#FFFFFF]">
-      {/* Hero Section */}
-      <section className="bg-[#F5F1E9] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-14 md:py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <EditorialReveal className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#243D35]">
+      {/* Hero Section — GSAP + ScrollTrigger exclusively (no Framer Motion wrappers inside) */}
+      <section
+        ref={heroRef}
+        className="relative overflow-hidden bg-[#F5F1E9] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-14 md:py-20 lg:py-24"
+      >
+        {/* Subtle restrained ambient background shape */}
+        <div
+          aria-hidden="true"
+          className="js-hero-ambient pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] md:w-[560px] md:h-[560px] rounded-full bg-[#A8B5A0]/18 blur-3xl will-change-transform"
+        />
+
+        <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <p className="js-hero-kicker text-xs font-semibold uppercase tracking-[0.12em] text-[#243D35]">
               Dedicated Vitiligo Care · Ujjain, Madhya Pradesh
             </p>
-            <h1 className="font-display text-[clamp(2.4rem,4.6vw,3.9rem)] leading-[1.08] tracking-[-0.015em] text-[#243D35]">
-              A More Informed Journey Towards Vitiligo Care
+            <h1 className="font-display text-[clamp(2.35rem,4.6vw,3.9rem)] leading-[1.09] tracking-[-0.015em] text-[#243D35]">
+              {HERO_HEADLINE_LINES.map((line) => (
+                <span key={line} className="block overflow-hidden pb-1">
+                  <span className="js-hero-line block will-change-transform">{line}</span>
+                </span>
+              ))}
             </h1>
-            <p className="text-base md:text-[17px] leading-[1.7] text-[#525752] max-w-xl">
+            <p className="js-hero-copy text-base md:text-[17px] leading-[1.7] text-[#525752] max-w-xl">
               Expert Guidance. Personalised Care. Continued Support. A calm, dermatologist-led
               clinic focused on honest education, individual skin evaluation, and long-term patient
               support.
@@ -36,36 +151,41 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 to="/book-consultation"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#243D35] text-[#F5F1E9] text-sm font-medium hover:bg-[#1B2F28] transition-colors min-h-[46px]"
+                className="js-hero-cta inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#243D35] text-[#F5F1E9] text-sm font-medium hover:bg-[#1B2F28] transition-colors min-h-[46px]"
               >
                 Book Consultation
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/understanding-vitiligo"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-md border border-[#243D35] text-[#243D35] text-sm font-medium hover:bg-[#FFFFFF] transition-colors min-h-[46px]"
+                className="js-hero-cta inline-flex items-center justify-center px-6 py-3 rounded-md border border-[#243D35] text-[#243D35] text-sm font-medium hover:bg-[#FFFFFF] transition-colors min-h-[46px]"
               >
                 Understanding Vitiligo
               </Link>
             </div>
-            <p className="text-xs text-[#525752] flex items-center gap-1.5 pt-1">
+            <p className="js-hero-meta text-xs text-[#525752] flex items-center gap-1.5 pt-1">
               <MapPin className="w-3.5 h-3.5 text-[#243D35] shrink-0" aria-hidden="true" />
               <span>
                 First Centre: {CLINIC_INFO.city}, {CLINIC_INFO.state} · In-person &amp; online
                 consultation requests
               </span>
             </p>
-          </EditorialReveal>
+          </div>
 
-          <EditorialReveal delay={0.1} className="lg:col-span-6">
-            <ClinicImage
-              src={CLINIC_IMAGES.heroConsultation}
-              alt="Calm, sunlit Vitiligo Care dermatology consultation room in Ujjain"
-              aspectClassName="aspect-[16/11]"
-              containerClassName="rounded-xl border border-[#D4CFC5] shadow-[0_14px_40px_rgba(36,61,53,0.08)]"
-              loading="eager"
-            />
-          </EditorialReveal>
+          <div className="lg:col-span-6">
+            <div className="js-hero-media gsap-clip-frame rounded-xl overflow-hidden border border-[#D4CFC5] shadow-[0_14px_40px_rgba(36,61,53,0.08)]">
+              <div className="js-hero-parallax will-change-transform">
+                <div className="js-hero-media-inner will-change-transform">
+                  <ClinicImage
+                    src={CLINIC_IMAGES.heroConsultation}
+                    alt="Calm, sunlit Vitiligo Care dermatology consultation room in Ujjain"
+                    aspectClassName="aspect-[16/11]"
+                    loading="eager"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

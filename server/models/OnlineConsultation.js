@@ -90,6 +90,7 @@ const onlineConsultationSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'onlineconsultations',
   }
 );
 

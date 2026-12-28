@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, AlertCircle, Search, ArrowRight, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Search, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import { EDITORIAL_EASE } from '../components/MotionPrimitives.jsx';
 import { TIME_SLOTS } from '../data/clinicContent.js';
@@ -39,6 +39,7 @@ export default function BookConsultationPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successData, setSuccessData] = useState(null);
 
@@ -66,7 +67,10 @@ export default function BookConsultationPage() {
       if (form.fullName.trim().length < 2) {
         errors.fullName = 'Please enter your full name.';
       }
-      const digits = form.mobile.replace(/[\s\-+()]/g, '').replace(/^91(\d{10})$/, '$1');
+      const digits = form.mobile
+        .replace(/[\s\-+()]/g, '')
+        .replace(/^91(\d{10})$/, '$1')
+        .replace(/^0(\d{10})$/, '$1');
       if (!/^[6-9]\d{9}$/.test(digits)) {
         errors.mobile = 'Please enter a valid 10-digit Indian mobile number.';
       }
@@ -104,7 +108,7 @@ export default function BookConsultationPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || submittingRef.current) return;
     setErrorMsg('');
     if (!validateStep(1)) {
       setStep(1);
@@ -115,6 +119,7 @@ export default function BookConsultationPage() {
       return;
     }
 
+    submittingRef.current = true;
     setSuccessData(null);
     setSubmitting(true);
 
@@ -141,6 +146,7 @@ export default function BookConsultationPage() {
         }
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -242,13 +248,6 @@ export default function BookConsultationPage() {
                         Preferred Slot: {successData.data.preferredDate} ·{' '}
                         {successData.data.preferredTimeSlot}
                       </p>
-                      {successData.storageMode === 'local_preview' && (
-                        <p className="text-xs text-[#525752] pt-1">
-                          Saved to private server preview storage. Connect{' '}
-                          <code className="font-mono">MONGODB_URI</code> to store directly in
-                          MongoDB.
-                        </p>
-                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -567,8 +566,9 @@ export default function BookConsultationPage() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors disabled:opacity-60 min-h-[48px] cursor-pointer"
                         >
+                          {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                           {submitting ? 'Submitting Request...' : 'Submit Appointment Request'}
                         </button>
                       </div>

@@ -18,16 +18,22 @@ const contactEnquirySchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, 'Email address is required'],
       trim: true,
       lowercase: true,
       maxlength: 160,
+      default: '',
     },
     phone: {
       type: String,
+      required: [true, 'Mobile number is required'],
       trim: true,
       maxlength: 20,
-      default: '',
+    },
+    city: {
+      type: String,
+      required: [true, 'City is required'],
+      trim: true,
+      maxlength: 100,
     },
     subject: {
       type: String,
@@ -50,6 +56,7 @@ const contactEnquirySchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'contacts',
   }
 );
 

@@ -108,6 +108,39 @@
   opacity: 1;
 }
 
+@keyframes vc-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.vc-skeleton {
+  background-color: #eae7df;
+  background-image: linear-gradient(
+    90deg,
+    #eae7df 0%,
+    #f7f5f0 45%,
+    #eae7df 90%
+  );
+  background-size: 200% 100%;
+  animation: vc-shimmer 1.65s ease-in-out infinite;
+}
+
+.vc-skeleton-dark {
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.16) 45%,
+    rgba(255, 255, 255, 0.06) 90%
+  );
+  background-size: 200% 100%;
+  animation: vc-shimmer 1.65s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -118,6 +151,12 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .vc-skeleton,
+  .vc-skeleton-dark {
+    animation: none !important;
+    background-image: none !important;
   }
 
   .gsap-clip-frame {

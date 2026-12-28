@@ -79,7 +79,7 @@ export async function createAppointment(req, res, next) {
     return res.status(201).json({
       success: true,
       message:
-        'Your consultation request has been received. Please note that submitting this request does not guarantee a confirmed appointment until our clinic team contacts you.',
+        'Your consultation request has been submitted successfully. Our clinic team will contact you to confirm your appointment.',
       storageMode,
       data: {
         id: savedRecord._id ? String(savedRecord._id) : undefined,

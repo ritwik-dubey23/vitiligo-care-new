@@ -68,6 +68,7 @@ const appointmentSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    collection: 'appointments',
   }
 );
 

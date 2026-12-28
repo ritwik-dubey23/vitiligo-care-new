@@ -109,24 +109,30 @@ export function validateAppointmentInput(body) {
 
 export function validateContactInput(body) {
   const errors = {};
-  const fullName = asCleanString(body?.fullName, 120);
-  const email = asCleanString(body?.email, 160).toLowerCase();
-  const phoneRaw = asCleanString(body?.phone || '', 20);
-  const phone = phoneRaw ? normalizeIndianMobile(phoneRaw) : '';
+  const fullName = asCleanString(body?.fullName ?? body?.name, 120);
+  const phoneRaw = body?.phone ?? body?.mobile ?? '';
+  const phone = normalizeIndianMobile(phoneRaw);
+  const city = asCleanString(body?.city, 100);
+  const email = asCleanString(body?.email || '', 160).toLowerCase();
   const subject = asCleanString(body?.subject || 'General Enquiry', 140) || 'General Enquiry';
   const message = asCleanMultiline(body?.message, 2000);
 
   if (fullName.length < 2) errors.fullName = 'Please enter your full name.';
-  if (!isValidEmail(email)) errors.email = 'Please enter a valid email address.';
-  if (phone && !isValidMobile(phone)) {
-    errors.phone = 'If provided, please enter a valid 10-digit Indian mobile number.';
+  if (!isValidMobile(phone)) {
+    errors.phone = 'Please enter a valid 10-digit Indian mobile number.';
+  }
+  if (city.length < 2) {
+    errors.city = 'Please enter your city.';
+  }
+  if (email && !isValidEmail(email)) {
+    errors.email = 'If provided, please enter a valid email address.';
   }
   if (message.length < 10) errors.message = 'Please write at least 10 characters in your message.';
 
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
-    data: { fullName, email, phone, subject, message },
+    data: { fullName, phone, city, email, subject, message },
   };
 }
 
@@ -135,7 +141,10 @@ export function validateOnlineConsultationInput(body) {
   const fullName = asCleanString(body?.fullName, 120);
   const mobile = normalizeIndianMobile(body?.mobile);
   const email = asCleanString(body?.email, 160).toLowerCase();
-  const ageNum = Number(body?.age);
+  const ageNum =
+    typeof body?.age === 'number' || (typeof body?.age === 'string' && body.age.trim() !== '')
+      ? Number(body.age)
+      : NaN;
   const city = asCleanString(body?.city, 100);
   const patchDuration = asCleanString(body?.patchDuration || '', 120);
   const affectedAreas = asCleanString(body?.affectedAreas || '', 300);

@@ -17,6 +17,29 @@ function removeUploadedFileSafely(file) {
   }
 }
 
+async function insertOnlineConsultationInMongo(payload) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const created = await OnlineConsultation.create({
+        ...payload,
+        referenceCode: generateReferenceCode('ONL'),
+      });
+      if (!created || !created._id) {
+        throw new Error('MongoDB did not confirm insertion of the online consultation request.');
+      }
+      return created.toObject();
+    } catch (err) {
+      lastErr = err;
+      if (err?.code === 11000 && attempt === 0) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
 export async function createOnlineConsultation(req, res, next) {
   try {
     const { isValid, errors, data } = validateOnlineConsultationInput(req.body);
@@ -34,13 +57,19 @@ export async function createOnlineConsultation(req, res, next) {
       removeUploadedFileSafely(req.file);
       return res.status(503).json({
         success: false,
-        message: 'Our online consultation database is temporarily unreachable. Please try again later.',
+        message: 'Our online consultation database is temporarily unreachable. Please try again shortly.',
       });
     }
 
-    const referenceCode = generateReferenceCode('ONL');
+    if (process.env.NODE_ENV === 'production' && !isUsingMongo()) {
+      removeUploadedFileSafely(req.file);
+      return res.status(503).json({
+        success: false,
+        message: 'Our online consultation database is not configured yet. Please try again shortly.',
+      });
+    }
+
     const payload = {
-      referenceCode,
       ...data,
       photoStoredName: req.file ? req.file.filename : null,
       photoMimeType: req.file ? req.file.mimetype : null,
@@ -52,20 +81,23 @@ export async function createOnlineConsultation(req, res, next) {
     let storageMode;
 
     if (isUsingMongo()) {
-      const created = await OnlineConsultation.create(payload);
-      savedRecord = created.toObject();
+      savedRecord = await insertOnlineConsultationInMongo(payload);
       storageMode = 'mongodb';
     } else {
-      savedRecord = saveLocalRecord('onlineConsultations', payload);
+      savedRecord = saveLocalRecord('onlineConsultations', {
+        referenceCode: generateReferenceCode('ONL'),
+        ...payload,
+      });
       storageMode = 'local_preview';
     }
 
     return res.status(201).json({
       success: true,
       message:
-        'Your online consultation request has been submitted privately. Please remember that online requests are subject to doctor review and some conditions require an in-person clinical examination.',
+        'Your online consultation request has been submitted successfully. Our clinic team will review it privately and contact you; some conditions require an in-person examination.',
       storageMode,
       data: {
+        id: savedRecord._id ? String(savedRecord._id) : undefined,
         referenceCode: savedRecord.referenceCode,
         fullName: savedRecord.fullName,
         photoReceived: Boolean(savedRecord.photoStoredName),
