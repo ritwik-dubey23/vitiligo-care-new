@@ -4,7 +4,7 @@ import ClinicImage from '../components/ClinicImage.jsx';
 import MagneticButton from '../components/MagneticButton.jsx';
 import { BrandEmblem } from '../components/BrandLogo.jsx';
 import { EditorialReveal, StaggerGroup, StaggerItem } from '../components/MotionPrimitives.jsx';
-import { CLINIC_IMAGES, CARE_APPROACH } from '../data/clinicContent.js';
+import { CLINIC_IMAGES, CARE_APPROACH, clinicImages, DOCTOR_PROFILE } from '../data/clinicContent.js';
 
 export default function AboutUsPage() {
   return (
@@ -78,6 +78,44 @@ export default function AboutUsPage() {
           </p>
           <div className="w-12 h-[1px] bg-[#D8C8B4] mx-auto mt-8" aria-hidden="true" />
         </EditorialReveal>
+      </section>
+
+      {/* Meet the Lead Specialist */}
+      <section className="bg-[#FFFFFF] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-16 md:py-20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <EditorialReveal className="lg:col-span-4">
+            <div className="rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#F2F2F2] aspect-[4/5] max-w-[340px] mx-auto lg:mx-0 flex items-end justify-center pt-5 px-4 shadow-[0_12px_32px_rgba(36,61,53,0.06)]">
+              <img
+                src={clinicImages.doctorWhiteCoat}
+                alt="Dr. Prateek Tiwari wearing white medical coat"
+                loading="lazy"
+                className="w-full h-full object-contain object-bottom"
+              />
+            </div>
+          </EditorialReveal>
+          <EditorialReveal delay={0.08} className="lg:col-span-8 space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#525752]">
+              Led by a Dedicated Specialist
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-normal text-[#243D35]">
+              {DOCTOR_PROFILE.name}
+            </h2>
+            <p className="text-sm font-medium text-[#243D35]">
+              {DOCTOR_PROFILE.qualifications} · {DOCTOR_PROFILE.designation}
+            </p>
+            <p className="text-[15px] leading-[1.75] text-[#525752] max-w-2xl">
+              {DOCTOR_PROFILE.intro}
+            </p>
+            <div className="pt-2">
+              <Link
+                to="/our-doctors"
+                className="editorial-underline text-sm font-semibold text-[#243D35]"
+              >
+                Explore Full Doctor Portfolio &amp; Gallery
+              </Link>
+            </div>
+          </EditorialReveal>
+        </div>
       </section>
 
       {/* Asymmetric Vision & Mission Spread */}

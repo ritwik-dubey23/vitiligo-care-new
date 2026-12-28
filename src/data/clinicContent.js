@@ -4,12 +4,139 @@ import phototherapySuiteImg from '../assets/images/phototherapy_suite_1798301191
 import ujjainReceptionImg from '../assets/images/ujjain_clinic_reception_1798301191862.jpg';
 import skinCareStillLifeImg from '../assets/images/compassionate_skin_care_1798301191078.jpg';
 
+// Real doctor & clinic photographs (cropped derivatives; originals preserved in public/assets/aistudio/)
+import drPrateekClinicCandidImg from '../assets/images/dr_prateek_clinic_candid.jpg';
+import drPrateekSuitPortraitImg from '../assets/images/dr_prateek_suit_portrait.jpg';
+import drPrateekWhiteCoatImg from '../assets/images/dr_prateek_whitecoat.jpg';
+import drPrateekScrubsImg from '../assets/images/dr_prateek_scrubs.jpg';
+import ujjainClinicExteriorImg from '../assets/images/ujjain_clinic_exterior.jpg';
+
+/* ==========================================================================
+   Centralized Image Management
+   Static ES imports keep Vite/Vercel production bundles reliable.
+   ========================================================================== */
+
+export const heroDoctorImage = {
+  src: drPrateekClinicCandidImg,
+  alt: 'Dr. Prateek Tiwari, Dermatologist, smiling warmly inside his consultation room in Ujjain',
+  caption: 'Dr. Prateek Tiwari — In Consultation, Ujjain',
+  objectPosition: 'center 22%',
+};
+
+export const doctorProfileImage = {
+  src: drPrateekSuitPortraitImg,
+  alt: 'Formal studio portrait of Dr. Prateek Tiwari, MBBS, DDVL (Kolkata), Dermatologist',
+  caption: 'Dr. Prateek Tiwari · MBBS, DDVL (Kolkata)',
+  objectPosition: 'center top',
+};
+
+export const doctorGalleryImages = [
+  {
+    id: 'clinic-candid',
+    src: drPrateekClinicCandidImg,
+    alt: 'Dr. Prateek Tiwari seated inside his clinic in Ujjain wearing a maroon shirt',
+    title: 'In-Clinic Consultation',
+    caption: 'Calm, unhurried patient conversations inside Dr. Prateek Tiwari’s clinic in Rishi Nagar, Ujjain.',
+    objectPosition: 'center 20%',
+    aspectMode: 'portrait',
+    tone: '#EAE4DA',
+  },
+  {
+    id: 'suit-portrait',
+    src: drPrateekSuitPortraitImg,
+    alt: 'Formal portrait of Dr. Prateek Tiwari wearing a dark blazer and white shirt',
+    title: 'Specialist Profile',
+    caption: 'Dr. Prateek Tiwari — MBBS, DDVL (Kolkata), Dermatologist in Ujjain, Madhya Pradesh.',
+    objectPosition: 'center 15%',
+    aspectMode: 'studio',
+    tone: '#FFFFFF',
+  },
+  {
+    id: 'white-coat',
+    src: drPrateekWhiteCoatImg,
+    alt: 'Dr. Prateek Tiwari wearing a white medical coat',
+    title: 'Clinical Practice',
+    caption: 'Evidence-informed dermatology care rooted in individual evaluation and honest guidance.',
+    objectPosition: 'center 16%',
+    aspectMode: 'studio',
+    tone: '#F2F2F2',
+  },
+  {
+    id: 'scrubs-portrait',
+    src: drPrateekScrubsImg,
+    alt: 'Dr. Prateek Tiwari wearing blue dermatology scrubs in the clinic',
+    title: 'Procedural & Skin Care',
+    caption: 'Dedicated specialist attention for skin stabilization, phototherapy guidance, and follow-up.',
+    objectPosition: 'center 18%',
+    aspectMode: 'portrait',
+    tone: '#E7E9EC',
+  },
+  {
+    id: 'clinic-exterior',
+    src: ujjainClinicExteriorImg,
+    alt: 'Exterior view of Dr. Prateek Tiwari’s clinic at B-23, Rishi Nagar, Ujjain',
+    title: 'Ujjain Centre Exterior',
+    caption: 'B-23, Rishi Nagar Main Shopping Complex, In Front of Auto Stand, Ujjain, MP 456010.',
+    objectPosition: 'center center',
+    aspectMode: 'landscape',
+    tone: '#EAE7DF',
+  },
+];
+
+export const vitiligoEducationImages = {
+  consultationOverview: {
+    src: heroConsultationImg,
+    alt: 'Sunlit calm dermatology consultation room for structured vitiligo evaluation',
+  },
+  gentleCare: {
+    src: skinCareStillLifeImg,
+    alt: 'Minimalist skin care vessels resting on warm natural sandstone',
+  },
+};
+
+export const patientEducationImages = {
+  skinCareCalm: {
+    src: skinCareStillLifeImg,
+    alt: 'Calm botanical skin barrier care still life',
+  },
+  consultationSpace: {
+    src: heroConsultationImg,
+    alt: 'Warm private consultation room designed for unhurried patient dialogue',
+  },
+};
+
+export const treatmentImages = {
+  medicalManagement: medicalDeskImg,
+  nbuvbPhototherapy: phototherapySuiteImg,
+  targetedPhototherapy: skinCareStillLifeImg,
+  surgicalOptions: heroConsultationImg,
+};
+
+export const clinicImages = {
+  exterior: ujjainClinicExteriorImg,
+  reception: ujjainReceptionImg,
+  consultationRoom: heroConsultationImg,
+  medicalDesk: medicalDeskImg,
+  phototherapySuite: phototherapySuiteImg,
+  skinCareStillLife: skinCareStillLifeImg,
+  doctorCandid: drPrateekClinicCandidImg,
+  doctorSuit: drPrateekSuitPortraitImg,
+  doctorWhiteCoat: drPrateekWhiteCoatImg,
+  doctorScrubs: drPrateekScrubsImg,
+};
+
+// Backward-compatible alias used across existing pages
 export const CLINIC_IMAGES = {
   heroConsultation: heroConsultationImg,
   medicalDesk: medicalDeskImg,
   phototherapySuite: phototherapySuiteImg,
   ujjainReception: ujjainReceptionImg,
   skinCareStillLife: skinCareStillLifeImg,
+  clinicExterior: ujjainClinicExteriorImg,
+  doctorCandid: drPrateekClinicCandidImg,
+  doctorSuit: drPrateekSuitPortraitImg,
+  doctorWhiteCoat: drPrateekWhiteCoatImg,
+  doctorScrubs: drPrateekScrubsImg,
 };
 
 export const CLINIC_INFO = {
@@ -18,12 +145,24 @@ export const CLINIC_INFO = {
   city: 'Ujjain',
   state: 'Madhya Pradesh',
   country: 'India',
-  addressPlaceholder: '[Clinic Street Address Placeholder], Near [Landmark], Ujjain, Madhya Pradesh – [PIN Code]',
-  phonePlaceholder: '+91 [Phone Number Placeholder]',
-  whatsappPlaceholder: '+91 [WhatsApp Number Placeholder]',
-  emailPlaceholder: '[clinic-email@example.com]',
+  clinicName: 'Dr. Prateek Tiwari — Vitiligo Care',
+  addressLine1: 'B-23, Rishi Nagar Main Shopping Complex',
+  addressLine2: 'In Front of Auto Stand, Rishi Nagar',
+  addressCityLine: 'Ujjain, Madhya Pradesh 456010, India',
+  fullAddress:
+    'Dr. Prateek Tiwari, B-23, Rishi Nagar Main Shopping Complex, In Front of Auto Stand, Rishi Nagar, Ujjain, Madhya Pradesh 456010, India.',
+  googleMapsUrl:
+    'https://www.google.com/maps/place/Dr+Prateek+Tiwari/data=!4m2!3m1!1s0x396375475c840c09:0x9f20ce2aebf7b6da?sa=X&ved=1t:242&ictx=111',
+  googleMapsEmbedUrl:
+    'https://maps.google.com/maps?q=Dr+Prateek+Tiwari,+B-23,+Rishi+Nagar+Main+Shopping+Complex,+Rishi+Nagar,+Ujjain,+Madhya+Pradesh+456010,+India&t=&z=16&ie=UTF8&iwloc=&output=embed',
+  // Kept as alias for any legacy references; now reflects real supplied address
+  addressPlaceholder:
+    'B-23, Rishi Nagar Main Shopping Complex, In Front of Auto Stand, Rishi Nagar, Ujjain, Madhya Pradesh 456010, India',
+  phonePlaceholder: '+91 [Phone Number — Pending Confirmation]',
+  whatsappPlaceholder: '+91 [WhatsApp Number — Pending Confirmation]',
+  emailPlaceholder: '[clinic-email@example.com — Pending Confirmation]',
   timings: [
-    { days: 'Monday – Saturday', hours: '10:00 AM – 01:00 PM · 04:00 PM – 07:00 PM (Placeholder)' },
+    { days: 'Monday – Saturday', hours: '[Clinic Timings — Confirm Before Launch]' },
     { days: 'Sunday', hours: 'Closed (By prior intimation only)' },
   ],
 };
@@ -92,7 +231,7 @@ export const TREATMENTS_DATA = [
     details:
       'When vitiligo patches are newly appearing or slowly expanding, the initial clinical priority is helping settle local immune activity. After examining the affected areas, age, and medical history, a qualified dermatologist may discuss topical treatments, gentle barrier-supportive skin care, or short-course stabilisation therapies. Regular review ensures comfort and safe monitoring.',
     note: 'Specific medicines and durations are prescribed only by a qualified dermatologist after personal evaluation.',
-    image: CLINIC_IMAGES.medicalDesk,
+    image: treatmentImages.medicalManagement,
     imageAlt: 'Minimalist dermatology desk with dermatoscope and examination tray in warm daylight',
   },
   {
@@ -105,7 +244,7 @@ export const TREATMENTS_DATA = [
     details:
       'Narrowband UVB delivers a specific therapeutic wavelength of ultraviolet light under supervised clinical settings. Sessions are brief and typically scheduled at intervals guided by the dermatologist, with exposure carefully adjusted to individual skin sensitivity. It is generally painless and does not require oral photosensitising medication.',
     note: 'Phototherapy suitability, session frequency, and expected timelines vary widely between individuals.',
-    image: CLINIC_IMAGES.phototherapySuite,
+    image: treatmentImages.nbuvbPhototherapy,
     imageAlt: 'Modern narrowband UVB phototherapy treatment suite inside a serene dermatology clinic',
   },
   {
@@ -118,7 +257,7 @@ export const TREATMENTS_DATA = [
     details:
       'For localised patches — such as those on the face, neck, or hands — targeted phototherapy directs therapeutic light specifically onto the depigmented area while minimising exposure to surrounding skin. Your dermatologist determines whether targeted light or broader NB-UVB aligns better with the pattern of your vitiligo.',
     note: 'Patch location and skin type strongly influence response and comfort.',
-    image: CLINIC_IMAGES.skinCareStillLife,
+    image: treatmentImages.targetedPhototherapy,
     imageAlt: 'Soothing unlabelled clinical skincare preparation vessels on warm sandstone',
   },
   {
@@ -131,35 +270,63 @@ export const TREATMENTS_DATA = [
     details:
       'When vitiligo has shown no new patches or spread for an extended, clinically confirmed period, selected surgical approaches — such as cellular grafting or tissue grafting techniques — may be discussed for persistent localised patches. Because surgery is unsuitable for active disease, thorough in-person assessment and counselling are mandatory before considering any procedure.',
     note: 'Surgical interventions are reserved strictly for stable vitiligo evaluated in person by a specialist.',
-    image: CLINIC_IMAGES.heroConsultation,
+    image: treatmentImages.surgicalOptions,
     imageAlt: 'Sunlit calm dermatology consultation room for thorough treatment evaluation',
   },
 ];
 
+/* Single-Doctor Profile — Only verified details from supplied clinic photos & brief */
+export const DOCTOR_PROFILE = {
+  id: 'dr-prateek-tiwari',
+  name: 'Dr. Prateek Tiwari',
+  role: 'Dermatologist · Lead Specialist',
+  designation: 'Skin, Laser, Aesthetics & Allergy Specialist',
+  qualifications: 'MBBS, DDVL (Kolkata)',
+  registration: 'Reg. No. 13280 (as displayed at clinic — confirm council prefix)',
+  location: 'Rishi Nagar, Ujjain, Madhya Pradesh',
+  practiceNote: 'Serving patients at Ujjain (8+ years referenced in clinic profile — confirm exact date)',
+  languagesPlaceholder: '[English, Hindi — Confirm Before Launch]',
+  intro:
+    'At Vitiligo Care in Ujjain, Dr. Prateek Tiwari provides calm, individualized dermatological consultations centered on honest education, clinical stability evaluation, and steady long-term follow-up.',
+  bio:
+    'Qualified with MBBS and DDVL (Kolkata), Dr. Prateek Tiwari practices clinical dermatology at B-23, Rishi Nagar Main Shopping Complex, Ujjain. His consultations focus on listening carefully to each patient’s history, explaining skin conditions in plain language, and outlining realistic, evidence-informed management pathways without rushed promises.',
+  approachPoints: [
+    {
+      index: '01',
+      title: 'Unhurried Clinical Listening',
+      body: 'Every consultation begins by understanding onset timeline, prior treatments, lifestyle, and personal questions so care decisions feel calm and transparent.',
+      image: drPrateekWhiteCoatImg,
+      imageAlt: 'Dr. Prateek Tiwari in white medical coat',
+      objectPosition: 'center 16%',
+      tone: '#F2F2F2',
+    },
+    {
+      index: '02',
+      title: 'Honest, Evidence-Informed Guidance',
+      body: 'Treatment suitability — whether medical stabilization, phototherapy guidance, or follow-up monitoring — is discussed strictly after examining the skin.',
+      image: drPrateekScrubsImg,
+      imageAlt: 'Dr. Prateek Tiwari wearing blue medical scrubs',
+      objectPosition: 'center 16%',
+      tone: '#E7E9EC',
+    },
+  ],
+  heroImage: heroDoctorImage,
+  profileImage: doctorProfileImage,
+};
+
+// Kept as single-item array for compatibility with any existing imports
 export const DOCTOR_PLACEHOLDERS = [
   {
-    id: 'lead-dermatologist',
-    namePlaceholder: '[Doctor Name Placeholder], Lead Consultant',
-    rolePlaceholder: 'Consultant Dermatologist (Vitiligo Focus)',
-    qualificationsPlaceholder: '[MBBS, MD / DNB Dermatology — Placeholder]',
-    registrationPlaceholder: 'State Medical Council Reg. No.: [Placeholder]',
-    experiencePlaceholder: '[X]+ Years Clinical Experience (Placeholder)',
-    specialisation: 'Vitiligo assessment, medical stabilisation, phototherapy guidance, and long-term follow-up.',
-    bioPlaceholder:
-      'Detailed profile, verified qualifications, medical council registration number, and clinical training will be published here once confirmed by the clinic.',
-    languagesPlaceholder: '[English, Hindi — Placeholder]',
-  },
-  {
-    id: 'associate-clinician',
-    namePlaceholder: '[Associate Specialist Placeholder]',
-    rolePlaceholder: 'Dermatology Associate / Phototherapy Coordinator',
-    qualificationsPlaceholder: '[Verified Qualification Placeholder]',
-    registrationPlaceholder: 'Registration No.: [Placeholder]',
-    experiencePlaceholder: '[Experience Placeholder]',
-    specialisation: 'Patient education, phototherapy session coordination, and ongoing care support.',
-    bioPlaceholder:
-      'This profile slot is reserved for an additional qualified clinician or specialist joining Vitiligo Care Ujjain. No placeholder credentials represent a real individual.',
-    languagesPlaceholder: '[Languages Placeholder]',
+    id: DOCTOR_PROFILE.id,
+    namePlaceholder: DOCTOR_PROFILE.name,
+    rolePlaceholder: DOCTOR_PROFILE.role,
+    qualificationsPlaceholder: DOCTOR_PROFILE.qualifications,
+    registrationPlaceholder: DOCTOR_PROFILE.registration,
+    experiencePlaceholder: DOCTOR_PROFILE.practiceNote,
+    specialisation:
+      'Vitiligo assessment, medical stabilisation, phototherapy guidance, and long-term follow-up.',
+    bioPlaceholder: DOCTOR_PROFILE.bio,
+    languagesPlaceholder: DOCTOR_PROFILE.languagesPlaceholder,
   },
 ];
 

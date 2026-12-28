@@ -353,13 +353,25 @@ export function TreatmentsPageSkeleton() {
 
 export function DoctorsPageSkeleton() {
   return (
-    <div role="status" aria-label="Loading Our Doctors page">
-      <PageHeaderSkeleton />
+    <div role="status" aria-label="Loading Dr. Prateek Tiwari profile page">
+      <section className="bg-[#F5F1E9] border-b border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <ShimmerBlock className="h-3 w-44" />
+            <ShimmerBlock className="h-12 w-3/4 max-w-md" />
+            <ShimmerBlock className="h-4 w-full max-w-xl" />
+            <ShimmerBlock className="h-4 w-4/5 max-w-lg" />
+            <ShimmerBlock className="h-11 w-48 rounded-full" />
+          </div>
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <ImageSkeleton aspectClassName="aspect-[4/5]" className="max-w-[380px]" />
+          </div>
+        </div>
+      </section>
       <section className="bg-[#FFFFFF] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
         <div className="max-w-7xl mx-auto space-y-10">
-          <ShimmerBlock className="h-14 w-full rounded-2xl" />
           <DoctorProfileSkeleton />
-          <DoctorProfileSkeleton reversed />
+          <ImageSkeleton aspectClassName="aspect-[16/8]" />
         </div>
       </section>
     </div>
@@ -372,18 +384,18 @@ export function CentresPageSkeleton() {
       <PageHeaderSkeleton />
       <section className="bg-[#FFFFFF] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
         <div className="max-w-7xl mx-auto space-y-12">
-          <ImageSkeleton aspectClassName="aspect-[16/8]" />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <ImageSkeleton aspectClassName="aspect-[16/10]" />
+            </div>
+            <div className="lg:col-span-5 space-y-4">
               <ShimmerBlock className="h-8 w-64" />
               {[1, 2, 3, 4].map((r) => (
                 <ShimmerBlock key={r} className="h-12 w-full" />
               ))}
             </div>
-            <div className="lg:col-span-6">
-              <ImageSkeleton aspectClassName="aspect-[16/10]" />
-            </div>
           </div>
+          <ImageSkeleton aspectClassName="aspect-[16/7]" />
         </div>
       </section>
     </div>

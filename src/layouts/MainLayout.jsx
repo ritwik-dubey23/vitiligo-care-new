@@ -12,7 +12,7 @@ const PRIMARY_LINKS = [
   { to: '/about-us', label: 'About Us' },
   { to: '/understanding-vitiligo', label: 'Understanding Vitiligo' },
   { to: '/treatments', label: 'Treatments' },
-  { to: '/our-doctors', label: 'Our Doctors' },
+  { to: '/our-doctors', label: 'Our Doctor' },
   { to: '/our-centres', label: 'Our Centres' },
   { to: '/contact-us', label: 'Contact Us' },
 ];
@@ -26,7 +26,7 @@ const FOOTER_CLINIC_LINKS = [
   { to: '/about-us', label: 'About Us' },
   { to: '/understanding-vitiligo', label: 'Understanding Vitiligo' },
   { to: '/treatments', label: 'Treatments' },
-  { to: '/our-doctors', label: 'Our Doctors' },
+  { to: '/our-doctors', label: 'Our Doctor' },
   { to: '/our-centres', label: 'Our Centres' },
   { to: '/patient-stories', label: 'Patient Stories' },
 ];
@@ -212,8 +212,8 @@ export default function MainLayout({ children }) {
               <p className="text-sm text-[#E6EAE2] leading-relaxed max-w-sm">
                 {CLINIC_INFO.tagline}
               </p>
-              <p className="text-xs text-[#A8B5A0]">
-                First Centre: {CLINIC_INFO.city}, {CLINIC_INFO.state}, {CLINIC_INFO.country}
+              <p className="text-xs text-[#A8B5A0] leading-relaxed">
+                {CLINIC_INFO.addressLine1}, {CLINIC_INFO.addressCityLine}
               </p>
             </div>
 

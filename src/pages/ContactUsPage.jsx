@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import { MapPin, Phone, Mail, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import ClinicImage from '../components/ClinicImage.jsx';
+import ClinicLocationSection from '../components/ClinicLocationSection.jsx';
 import { EditorialReveal } from '../components/MotionPrimitives.jsx';
-import { CLINIC_IMAGES, CLINIC_INFO } from '../data/clinicContent.js';
+import { clinicImages, CLINIC_INFO } from '../data/clinicContent.js';
 import { submitContactEnquiry, extractApiError } from '../services/api.js';
 
 const INITIAL_FORM = {
@@ -95,16 +96,16 @@ export default function ContactUsPage() {
         breadcrumb="Contact Us"
         kicker="GET IN TOUCH"
         title="Contact Vitiligo Care"
-        subtitle="Send a general enquiry using the form below. Clinic telephone, WhatsApp, and street address entries remain clearly labelled placeholders until confirmed."
+        subtitle="Send a general enquiry using the form below or visit us at B-23, Rishi Nagar Main Shopping Complex, Ujjain, Madhya Pradesh 456010."
       />
 
       <section className="bg-[#FFFFFF] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Contact Information & Visual */}
+          {/* Contact Information & Interactive Map */}
           <EditorialReveal className="lg:col-span-5 space-y-6">
             <ClinicImage
-              src={CLINIC_IMAGES.heroConsultation}
-              alt="Vitiligo Care consultation room in Ujjain"
+              src={clinicImages.exterior}
+              alt="Exterior photograph of Dr. Prateek Tiwari's clinic in Rishi Nagar, Ujjain"
               aspectClassName="aspect-[16/10]"
               containerClassName="rounded-2xl border border-[#D4CFC5]"
             />
@@ -118,7 +119,10 @@ export default function ContactUsPage() {
                 <MapPin className="w-5 h-5 text-[#243D35] shrink-0 mt-0.5" strokeWidth={1.6} />
                 <div>
                   <p className="font-semibold text-[#243D35]">Ujjain Centre Address</p>
-                  <p className="mt-0.5">{CLINIC_INFO.addressPlaceholder}</p>
+                  <p className="mt-0.5 leading-relaxed">
+                    {CLINIC_INFO.addressLine1}, {CLINIC_INFO.addressLine2},{' '}
+                    {CLINIC_INFO.addressCityLine}
+                  </p>
                 </div>
               </div>
 
@@ -152,15 +156,6 @@ export default function ContactUsPage() {
                   </ul>
                 </div>
               </div>
-            </div>
-
-            <div className="border border-dashed border-[#A8B5A0] rounded-2xl bg-[#F5F1E9] p-6 text-center">
-              <MapPin className="w-6 h-6 mx-auto text-[#243D35] mb-2" strokeWidth={1.5} />
-              <p className="text-xs font-semibold text-[#243D35]">Location Map Placeholder</p>
-              <p className="text-xs text-[#525752] mt-1">
-                Interactive map pin for Ujjain, Madhya Pradesh will appear here once address details
-                are finalised.
-              </p>
             </div>
           </EditorialReveal>
 
@@ -369,6 +364,13 @@ export default function ContactUsPage() {
               </button>
             </form>
           </EditorialReveal>
+        </div>
+      </section>
+
+      {/* Full Interactive Google Maps Location Section */}
+      <section className="bg-[#F5F1E9] border-t border-[#D4CFC5] px-5 sm:px-8 lg:px-10 py-14 md:py-20">
+        <div className="max-w-7xl mx-auto">
+          <ClinicLocationSection variant="contact" />
         </div>
       </section>
     </div>
