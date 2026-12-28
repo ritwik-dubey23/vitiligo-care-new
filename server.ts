@@ -29,10 +29,28 @@ async function bootstrapServer() {
     })
   );
 
-  const allowedOrigin = process.env.APP_URL?.trim();
+  const rawAppUrl = process.env.APP_URL?.trim();
+  const allowedOrigins = new Set();
+  if (rawAppUrl && rawAppUrl !== 'MY_APP_URL') {
+    const cleanUrl = rawAppUrl.replace(/\/+$/, '');
+    allowedOrigins.add(cleanUrl);
+    if (cleanUrl.includes('://ais-dev-')) {
+      allowedOrigins.add(cleanUrl.replace('://ais-dev-', '://ais-pre-'));
+    } else if (cleanUrl.includes('://ais-pre-')) {
+      allowedOrigins.add(cleanUrl.replace('://ais-pre-', '://ais-dev-'));
+    }
+  }
+
   app.use(
     cors({
-      origin: allowedOrigin && allowedOrigin !== 'MY_APP_URL' ? allowedOrigin : true,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.size === 0 || allowedOrigins.has(cleanOrigin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: false,
     })
   );

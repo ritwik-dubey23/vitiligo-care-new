@@ -37,8 +37,10 @@ export async function handleVitaChatStream(req, res, next) {
   const history = Array.isArray(req.body?.history) ? req.body.history : [];
   let aborted = false;
 
-  req.on('close', () => {
-    aborted = true;
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      aborted = true;
+    }
   });
 
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');

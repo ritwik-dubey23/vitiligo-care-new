@@ -103,48 +103,58 @@ export async function streamVitaMessage({ message, history, onDelta, onDone, onE
   const decoder = new TextDecoder();
   let buffer = '';
   let receivedDone = false;
+  let receivedError = false;
+
+  function processFrame(frame) {
+    let eventType = 'message';
+    let dataStr = '';
+
+    for (const line of frame.split('\n')) {
+      if (line.startsWith('event:')) {
+        eventType = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataStr += line.slice(5).trim();
+      }
+    }
+
+    if (!dataStr) return;
+    let payload;
+    try {
+      payload = JSON.parse(dataStr);
+    } catch {
+      return;
+    }
+
+    if (eventType === 'delta' && payload.text) {
+      onDelta(payload.text);
+    } else if (eventType === 'done') {
+      receivedDone = true;
+      onDone(Array.isArray(payload.followUps) ? payload.followUps : []);
+    } else if (eventType === 'error') {
+      receivedError = true;
+      receivedDone = true;
+      onError(payload.message || 'Vita could not complete that response.');
+    }
+  }
 
   while (true) {
     const { value, done } = await reader.read();
     if (done) break;
 
-    buffer += decoder.decode(value, { stream: true });
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
     const frames = buffer.split('\n\n');
     buffer = frames.pop() || '';
 
     for (const frame of frames) {
-      let eventType = 'message';
-      let dataStr = '';
-
-      for (const line of frame.split('\n')) {
-        if (line.startsWith('event:')) {
-          eventType = line.slice(6).trim();
-        } else if (line.startsWith('data:')) {
-          dataStr += line.slice(5).trim();
-        }
-      }
-
-      if (!dataStr) continue;
-      let payload;
-      try {
-        payload = JSON.parse(dataStr);
-      } catch {
-        continue;
-      }
-
-      if (eventType === 'delta' && payload.text) {
-        onDelta(payload.text);
-      } else if (eventType === 'done') {
-        receivedDone = true;
-        onDone(Array.isArray(payload.followUps) ? payload.followUps : []);
-      } else if (eventType === 'error') {
-        receivedDone = true;
-        onError(payload.message || 'Vita could not complete that response.');
-      }
+      processFrame(frame);
     }
   }
 
-  if (!receivedDone) {
+  if (buffer.trim()) {
+    processFrame(buffer.trim());
+  }
+
+  if (!receivedDone && !receivedError) {
     onDone([]);
   }
 }

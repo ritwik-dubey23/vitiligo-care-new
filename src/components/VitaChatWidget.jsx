@@ -10,7 +10,12 @@ import {
   ThumbsDown,
   MessageSquarePlus,
 } from 'lucide-react';
-import { streamVitaMessage, sendVitaFeedback } from '../services/api.js';
+import {
+  streamVitaMessage,
+  sendVitaMessage,
+  sendVitaFeedback,
+  extractApiError,
+} from '../services/api.js';
 import { BrandEmblem } from './BrandLogo.jsx';
 import { EDITORIAL_EASE } from './MotionPrimitives.jsx';
 
@@ -90,6 +95,27 @@ export default function VitaChatWidget() {
     setStreamingId(assistantId);
 
     let receivedAnyDelta = false;
+    let streamErrorMsg = '';
+
+    const fallbackToStandardChat = async () => {
+      try {
+        const res = await sendVitaMessage({ message: trimmed, history: nextHistory });
+        if (res?.reply) {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === assistantId ? { ...m, text: res.reply } : m))
+          );
+          setFollowUps(Array.isArray(res.followUps) ? res.followUps : []);
+          return true;
+        }
+      } catch (fallbackErr) {
+        const parsed = extractApiError(
+          fallbackErr,
+          streamErrorMsg || 'Vita is unable to reply right now. Please try again in a moment.'
+        );
+        streamErrorMsg = parsed.message;
+      }
+      return false;
+    };
 
     try {
       await streamVitaMessage({
@@ -102,18 +128,38 @@ export default function VitaChatWidget() {
             prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + chunk } : m))
           );
         },
-        onDone: (nextFollowUps) => {
+        onDone: async (nextFollowUps) => {
+          if (!receivedAnyDelta) {
+            const recovered = await fallbackToStandardChat();
+            isSendingRef.current = false;
+            setStreamingId(null);
+            setIsSending(false);
+            if (!recovered) {
+              setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
+              setErrorMsg(
+                streamErrorMsg || 'Vita could not generate a response right now. Please try again shortly.'
+              );
+            }
+            return;
+          }
           isSendingRef.current = false;
           setStreamingId(null);
           setIsSending(false);
-          if (!receivedAnyDelta) {
-            setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
-            setErrorMsg('Vita could not generate a response right now. Please try again shortly.');
-            return;
-          }
           setFollowUps(nextFollowUps);
         },
-        onError: (msg) => {
+        onError: async (msg) => {
+          streamErrorMsg = msg;
+          if (!receivedAnyDelta) {
+            const recovered = await fallbackToStandardChat();
+            isSendingRef.current = false;
+            setStreamingId(null);
+            setIsSending(false);
+            if (!recovered) {
+              setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
+              setErrorMsg(streamErrorMsg || msg);
+            }
+            return;
+          }
           isSendingRef.current = false;
           setStreamingId(null);
           setIsSending(false);
@@ -122,8 +168,24 @@ export default function VitaChatWidget() {
         },
       });
     } catch (err) {
+      if (err?.name === 'AbortError') {
+        isSendingRef.current = false;
+        return;
+      }
+      if (!receivedAnyDelta) {
+        const recovered = await fallbackToStandardChat();
+        isSendingRef.current = false;
+        setStreamingId(null);
+        setIsSending(false);
+        if (!recovered) {
+          setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
+          setErrorMsg(
+            streamErrorMsg || 'Vita is unable to reply right now. Please try again in a moment.'
+          );
+        }
+        return;
+      }
       isSendingRef.current = false;
-      if (err?.name === 'AbortError') return;
       setStreamingId(null);
       setIsSending(false);
       setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.text.trim())));
