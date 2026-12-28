@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import ScrollToTop from './components/ScrollToTop.jsx';
+import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import { PageTransition } from './components/MotionPrimitives.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 import {
@@ -29,25 +30,6 @@ const OnlineConsultationPage = lazy(() => import('./pages/OnlineConsultationPage
 const PatientStoriesPage = lazy(() => import('./pages/PatientStoriesPage.jsx'));
 const ContactUsPage = lazy(() => import('./pages/ContactUsPage.jsx'));
 const PolicyPage = lazy(() => import('./pages/PolicyPage.jsx'));
-
-function NotFoundPage() {
-  return (
-    <section className="px-5 sm:px-8 py-24 text-center max-w-xl mx-auto">
-      <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#525752] mb-2">404</p>
-      <h1 className="font-display text-4xl text-[#243D35]">Page not found</h1>
-      <p className="text-sm leading-relaxed text-[#525752] mt-3">
-        The page you requested could not be found. Return to the home page to explore Vitiligo Care
-        resources.
-      </p>
-      <Link
-        to="/"
-        className="mt-6 inline-flex items-center justify-center px-6 py-3 rounded-md bg-[#243D35] text-[#F5F1E9] text-sm font-medium hover:bg-[#1B2F28] transition-colors min-h-[44px]"
-      >
-        Back to Home
-      </Link>
-    </section>
-  );
-}
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -176,7 +158,9 @@ function AnimatedRoutes() {
               </Suspense>
             }
           />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route path="/about" element={<Navigate to="/about-us" replace />} />
+          <Route path="/contact" element={<Navigate to="/contact-us" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </PageTransition>
     </AnimatePresence>
@@ -212,9 +196,11 @@ export default function App() {
           )}
         </AnimatePresence>
         <ScrollToTop />
-        <MainLayout>
-          <AnimatedRoutes />
-        </MainLayout>
+        <AppErrorBoundary>
+          <MainLayout>
+            <AnimatedRoutes />
+          </MainLayout>
+        </AppErrorBoundary>
       </BrowserRouter>
     </MotionConfig>
   );

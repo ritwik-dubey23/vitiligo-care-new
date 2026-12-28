@@ -284,6 +284,7 @@ export default function BookConsultationPage() {
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <Link
                     to="/"
+                    replace
                     className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#243D35] text-[#F5F1E9] text-sm font-semibold hover:bg-[#1B2F28] transition-colors min-h-[46px]"
                   >
                     <Home className="w-4 h-4" aria-hidden="true" />
